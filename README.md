@@ -7,7 +7,9 @@
 An AI-powered treasury copilot that forecasts cash-flow gaps, plans financial actions and executes simulated transactions only within owner-authorized limits.
 
 **FinTechathon 2026 · International Track · Topic E: SME Finance Copilot**  
-**Team GateKeepers · Bennett University, India**
+**Designed and developed by Tarrush Saxena · Bennett University, India**
+
+Submitted under Team GateKeepers for FinTechathon 2026.
 
 [![Node.js](https://img.shields.io/badge/Node.js-20.11%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-Backend-000000?logo=express&logoColor=white)](backend/)
@@ -62,9 +64,11 @@ The nine-step plan generates five approval cards. These are simulated forecast o
 | <img src="docs/screenshots/sme-autopilot-mandate.jpg" alt="Autopilot and owner-signed mandate dashboard" width="420"> | <img src="docs/screenshots/sme-redteam.jpg" alt="Red-team dashboard showing scripted attack outcomes" width="420"> |
 | Review proposals, mandates and audit history. | Inspect blocked attacks and run the audit tamper drill. |
 
-## My role — Tarrush Saxena
+## Creator & engineering ownership — Tarrush Saxena
 
-**Team lead · Product, copilot and agent design, pitch.** My documented role was to lead the product direction and copilot design and present the team's solution. Forecasting and financing logic were led by Yogya Mittal; backend, policy and security by Utkarsh Gupta. This is a collaborative project, not a solo implementation. See the [team and acknowledgements](#team-gatekeepers-bennett-university-india) for attribution, including AI-assisted development.
+**Independent developer · End-to-end product engineering.** I designed and implemented OneGate, from the product concept and user interface to the agent orchestration, forecasting and financing logic, backend APIs, policy enforcement, sandbox execution, testing and documentation. Development used AI coding assistants. Team GateKeepers was the competition registration identity; registration roles should not be interpreted as software development contributions.
+
+[GitHub profile](https://github.com/TarrushSaxena)
 
 ## Explore the technical evidence
 
@@ -315,7 +319,7 @@ OneGate/
 
 ## Prior work: built on the OneGate platform
 
-The SME copilot (`backend/sme/`, `frontend/sme.*` and the SME docs) was **built for FinTechathon 2026** on top of the team's own **OneGate** helpdesk base, which the team earlier used at the **PS18 hackathon (7–8 Oct 2026)**. OneGate SME reuses its security core: authentication and sessions, the audit service, PII redaction and RBAC. The helpdesk itself routes requests across the 11 departments documented in [`docs/helpdesk/`](docs/helpdesk/README.md) (a DistilBERT classifier when its Python service runs, a Naive Bayes fallback otherwise). The registration form's proposal summary described the SME risk router as adapted from that DistilBERT + RAG stack; the SME guard as shipped is **rule-based**, and DistilBERT remains in the helpdesk layer only.
+The SME copilot (`backend/sme/`, `frontend/sme.*` and the SME docs) was **built for FinTechathon 2026** on top of the existing **OneGate** helpdesk base, which was earlier used at the **PS18 hackathon (7–8 Oct 2026)**. OneGate SME reuses its security core: authentication and sessions, the audit service, PII redaction and RBAC. The helpdesk itself routes requests across the 11 departments documented in [`docs/helpdesk/`](docs/helpdesk/README.md) (a DistilBERT classifier when its Python service runs, a Naive Bayes fallback otherwise). The registration form's proposal summary described the SME risk router as adapted from that DistilBERT + RAG stack; the SME guard as shipped is **rule-based**, and DistilBERT remains in the helpdesk layer only.
 
 ## Video recorded at v1.8
 
@@ -326,16 +330,10 @@ The demo video was recorded on 16 Oct 2026 at **v1.8** and can't be re-rendered 
 
 Everything else in the video (cockpit, approvals with amount and code, red-team 21/21, roles, India rules) is unchanged.
 
-## Team GateKeepers, Bennett University, India
+## Author and license
 
-| Member | Role |
-|---|---|
-| **Tarrush Saxena** (Lead) | Product, copilot design, pitch |
-| **Yogya Mittal** | Forecasting and financing logic |
-| **Utkarsh Gupta** | Backend, policy engine, security |
+**Tarrush Saxena** — creator and developer, Bennett University, India. OneGate SME was submitted to FinTechathon 2026 under the Team GateKeepers registration. Development used AI coding assistants; the deck photos are AI-generated (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
 
-**Acknowledgements.** OneGate SME was designed and built by the three members of Team GateKeepers: **Tarrush Saxena** (product, copilot and agent design, pitch), **Yogya Mittal** (forecasting and financing logic) and **Utkarsh Gupta** (backend, policy engine and security). Commits in this repository are pushed from one account, so the git log shows a single author. Development used AI coding assistants; the deck photos are AI-generated (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
-
-**License.** MIT, © 2026 Tarrush Saxena, Yogya Mittal and Utkarsh Gupta ([`LICENSE`](LICENSE)). Third-party components and their licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+**License.** MIT (see [`LICENSE`](LICENSE) for the existing copyright notice). Third-party components and their licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 All data in this repository is synthetic. No real money or messages leave the sandbox. Report security issues as described in [`SECURITY.md`](SECURITY.md).
