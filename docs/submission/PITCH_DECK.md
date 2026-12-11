@@ -1,5 +1,7 @@
 # OneGate SME: pitch deck (v1.9, 18 Oct 2026)
 
+> Current attribution corrected for the repository presentation. The originally submitted slide deck remains a historical record.
+
 28 slides. Files: `OneGate_SME_Pitch_Deck.pptx` (speaker notes included) and a text-searchable `.pdf` in the submission Drive folder. Every number matches `docs/sandbox-evidence/SUMMARY.md` (v1.9: repayments netted in the plan). The demo video was recorded at v1.8 and shows the older plan figures; see the README note.
 
 1. **OneGate SME** — A finance copilot that does the work and never spends without the owner
@@ -28,5 +30,5 @@
 24. **Proof** — 49/49 Test suites pass, with 147 SME tests; 21/21 Live attacks blocked and no money moved; ₹4.22L Plan low point with every repayment counted
 25. **Why it is different** — Chatbots Give advice. Cannot act or prove what they did.; Banking apps Hold the money. Do no forecasting or chasing for you.; OneGate SME Plans and acts inside owner-signed limits with an audit trail.
 26. **Next steps** — Now Working sandbox with cockpit, autopilot, red-team and evidence; Next Live LLM traces, passkeys and persistent audit storage; Then Account Aggregator consent plus TReDS and lender APIs; Later Pilot with Greater Noida SMEs
-27. **Team GateKeepers** — Tarrush Saxena Lead. Product, copilot design and pitch; Yogya Mittal Forecasting and financing logic; Utkarsh Gupta Backend, policy engine and security
+27. **Creator — Tarrush Saxena** — End-to-end design and implementation: product, copilot, forecasting, financing, backend, policy engine and security. Competition registration: Team GateKeepers.
 28. **Let small businesses delegate safely** — Bring OneGate SME to the Shenzhen finals and we will show it live.; Repo github.com/TarrushSaxena/OneGate; Try it /sme.html then press Run red-team
