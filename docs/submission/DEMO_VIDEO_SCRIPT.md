@@ -1,6 +1,6 @@
 # OneGate SME — Demo Video Script (v1.8)
 
-FinTechathon 2026 · International Track · Topic E: SME Finance Copilot · Team GateKeepers (Tarrush Saxena, Yogya Mittal, Utkarsh Gupta), Bennett University.
+FinTechathon 2026 · International Track · Topic E: SME Finance Copilot · Team GateKeepers (competition registration), Bennett University. Development author: Tarrush Saxena. This header corrects development attribution; the recorded video itself is unchanged.
 Repo: github.com/TarrushSaxena/OneGate (recorded against main @ 28238d3, v1.8; final version v1.9, tag `fintechathon-final`). Video: `OneGate_SME_Demo.mp4`, 4:34 long, 1920×1080, burned-in captions + offline voiceover (Piper TTS, en_US-lessac-medium).
 
 This is the script of the submitted video, which was **recorded at v1.8** (16 Oct 2026). Every number below was read off the running v1.8 UI during recording.
