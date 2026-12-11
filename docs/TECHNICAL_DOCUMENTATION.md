@@ -1,7 +1,7 @@
 ---
 title: "OneGate SME: A Permission-Tiered AI Finance Copilot for Small Businesses"
 subtitle: "Technical Documentation · Team GateKeepers · 2026 Shenzhen International FinTech Competition, International Track (Topic E: SME Finance Copilot)"
-author: "Tarrush Saxena (Lead), Yogya Mittal, Utkarsh Gupta · Bennett University, India"
+author: "Tarrush Saxena · Bennett University, India"
 date: "18 October 2026 · v1.9 (final, tag fintechathon-final)"
 ---
 
@@ -299,14 +299,8 @@ Requires Node.js 20.11+ (tested on 22). No secrets are needed for the SME demo; 
 
 **Roadmap:** persistent append-only storage with the chain head anchored externally; real SMS or passkeys for step-up; learned per-customer payment curves; a classifier second opinion beside the rule guards; live-LLM evidence runs; Account Aggregator, GSTN (via a GSP), TReDS and lender APIs; a federated credit model across lenders (for example FATE) fed by the banded features; Docker deployment.
 
-# 12. Team
+# 12. Development authorship
 
-| Member | Role |
-|---|---|
-| Tarrush Saxena (Lead) | Product, copilot and agent design, pitch |
-| Yogya Mittal | Forecasting and financing logic |
-| Utkarsh Gupta | Backend, policy engine and security |
+Tarrush Saxena designed and implemented the project, including product design, copilot and agent orchestration, forecasting, financing, backend, policy enforcement and security. Development used AI coding assistants. Team GateKeepers was the competition registration identity, not a statement of software development contributions. This attribution has been corrected in the current documentation.
 
-All three are B.Tech Computer Science and Engineering students at Bennett University, India.
-
-**Prior work.** The SME copilot (`backend/sme/`, the SME dashboard and these documents) was built for FinTechathon 2026 on top of the team's own OneGate helpdesk base (auth, sessions, audit and PII redaction), which the team earlier used at the PS18 hackathon (7–8 Oct 2026). Licence: MIT (`LICENSE`); third-party components and their licences are listed in `THIRD_PARTY_NOTICES.md`.
+**Prior work.** The SME copilot (`backend/sme/`, the SME dashboard and these documents) was built for FinTechathon 2026 on top of the existing OneGate helpdesk base (auth, sessions, audit and PII redaction), which was earlier used at the PS18 hackathon (7–8 Oct 2026). Licence: MIT (`LICENSE`); third-party components and their licences are listed in `THIRD_PARTY_NOTICES.md`.
