@@ -2,29 +2,84 @@
 
 # OneGate SME
 
-### An AI finance agent for small businesses: it plans, chases and pays, but only inside limits the owner signs
+### Agentic finance. Deterministic authority.
 
-**FinTechathon 2026 · International Track · Topic E: SME Finance Copilot · Team GateKeepers**
+An AI-powered treasury copilot that forecasts cash-flow gaps, plans financial actions and executes simulated transactions only within owner-authorized limits.
 
-[![Tests](https://img.shields.io/badge/tests-49%20suites%20passing-2ea44f)](#-tests)
-[![SME tests](https://img.shields.io/badge/SME%20tests-147-2ea44f)](backend/tests)
+**FinTechathon 2026 · International Track · Topic E: SME Finance Copilot**  
+**Team GateKeepers · Bennett University, India**
+
 [![Node.js](https://img.shields.io/badge/Node.js-20.11%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Data](https://img.shields.io/badge/data-synthetic%20sandbox%20only-6f42c1)](docs/sandbox-evidence/SUMMARY.md)
-[![Security](https://img.shields.io/badge/security-self--assessed-0969da)](docs/SECURITY_SELF_ASSESSMENT.md)
+[![Express](https://img.shields.io/badge/Express-Backend-000000?logo=express&logoColor=white)](backend/)
+[![License](https://img.shields.io/badge/License-MIT-2563eb)](LICENSE)
+[![Sandbox](https://img.shields.io/badge/Data-Synthetic%20only-64748b)](docs/sandbox-evidence/SUMMARY.md)
 
-**[▶ Watch the 4.5-min demo video](https://drive.google.com/file/d/1k9TLX-zRLWj-EsbKLIG_YcX9Gne9lPMM/view?usp=drivesdk)** (recorded at v1.8; [what changed since](#video-recorded-at-v18))
+**[Watch the demo (4:34)](https://drive.google.com/file/d/1k9TLX-zRLWj-EsbKLIG_YcX9Gne9lPMM/view?usp=drivesdk)** · **[Run locally](#run-it-in-two-minutes)** · **[Architecture](#architecture)** · **[Technical documentation](docs/TECHNICAL_DOCUMENTATION.md)**
 
-[Submission index](docs/submission/SUBMISSION.md) ·
-[Technical docs](docs/TECHNICAL_DOCUMENTATION.md) ·
-[Security self-assessment](docs/SECURITY_SELF_ASSESSMENT.md) ·
-[Execution evidence](docs/sandbox-evidence/SUMMARY.md) ·
-[Agentic layer](docs/AGENTIC_COPILOT.md) ·
-[Deck and PDFs (Drive)](https://drive.google.com/drive/folders/1sksHP-oYGp0sC7nAqAZzvl535y9GnbHF)
-
-<img src="docs/screenshots/sme-cockpit.jpg" alt="OneGate SME treasury cockpit: the cash runway for the next 45 days (cash today, the low point if nothing changes, the plan waiting for the owner, the low point if they approve), the autopilot morning brief, and the guardrail strip (audit chain, numeric firewall, injection guard, tamper drill)" width="900">
+<img src="docs/screenshots/sme-cockpit.jpg" alt="OneGate treasury cockpit with cash runway, proposed actions, owner approvals and security guardrails" width="900">
 
 </div>
+
+> **Sandbox prototype:** all financial data, transactions and third-party communications are simulated. No real payment rails, lenders or messaging gateways are connected. The recorded demo shows v1.8; the final v1.9 results below supersede its forecast figures.
+
+## At a glance
+
+OneGate addresses a difficult engineering question: **how can an AI agent help run a business without giving the model unrestricted financial authority?** It separates planning from permission, so an agent can propose a recovery strategy while deterministic code controls every consequential action.
+
+| **49 suites** | **216 tests** | **21/21 attacks blocked** | **3 synthetic SMEs** |
+| :---: | :---: | :---: | :---: |
+| Reported acceptance test suites | Reported tests, including 147 SME tests | Scripted red-team scenarios | Distinct cash-flow profiles |
+
+*Evidence: v1.9 self-assessment and sandbox run, 18 October 2026; historical results, not a live CI status or independent security certification. [Security evidence](docs/SECURITY_SELF_ASSESSMENT.md) · [Execution logs](docs/sandbox-evidence/SUMMARY.md).*
+
+## A financial recovery plan, end to end
+
+In the documented Ananya Textiles scenario, the agent identifies a cash shortfall, ranks receivables, proposes reminders and selects financing based on cost and repayment timing. It then simulates the combined plan before asking the owner to approve actions.
+
+| Forecast low point without plan | Forecast low point with plan | Required safety buffer |
+| :---: | :---: | :---: |
+| **−₹7,62,344** | **₹4,21,816** | **₹4,12,000** |
+
+The nine-step plan generates five approval cards. These are simulated forecast outcomes, not realized customer savings or investment returns. Repayments inside the 45-day horizon are included. [Reproduce the scenario](docs/sandbox-evidence/SUMMARY.md).
+
+## Engineering highlights
+
+| Design decision | Why it matters |
+|---|---|
+| Deterministic policy engine and fixed tool registry | Model output cannot grant permissions or approve its own actions. |
+| Owner approval and action-bound one-time codes | Sensitive operations require explicit authorization; bounded mandates support controlled autonomy. |
+| Repayment-aware scenario simulation | Financing is evaluated against future obligations, not just the immediate cash injection. |
+| Tenant isolation and verified beneficiaries | Actions are scoped to the caller's business and permitted recipients. |
+| Tamper-evident SHA-256 audit chain | Decisions can be inspected and alteration can be detected in the sandbox. |
+| Optional LLM with numeric grounding and fallback | Unrecognized tools or unsupported amounts trigger the deterministic planner; live-LLM evaluation remains outstanding. |
+
+<img src="docs/architecture.svg" alt="OneGate layered architecture showing tenant scope, planner, tool registry, policy enforcement, approval and sandbox execution" width="900">
+
+## See the system in action
+
+| Treasury cockpit and bounded autonomy | Adversarial testing |
+| :---: | :---: |
+| <img src="docs/screenshots/sme-autopilot-mandate.jpg" alt="Autopilot and owner-signed mandate dashboard" width="420"> | <img src="docs/screenshots/sme-redteam.jpg" alt="Red-team dashboard showing scripted attack outcomes" width="420"> |
+| Review proposals, mandates and audit history. | Inspect blocked attacks and run the audit tamper drill. |
+
+## My role — Tarrush Saxena
+
+**Team lead · Product, copilot and agent design, pitch.** My documented role was to lead the product direction and copilot design and present the team's solution. Forecasting and financing logic were led by Yogya Mittal; backend, policy and security by Utkarsh Gupta. This is a collaborative project, not a solo implementation. See the [team and acknowledgements](#team-gatekeepers-bennett-university-india) for attribution, including AI-assisted development.
+
+## Explore the technical evidence
+
+| Resource | Contents |
+|---|---|
+| [Submission index](docs/submission/SUBMISSION.md) | Competition deliverables and submission materials |
+| [Technical documentation](docs/TECHNICAL_DOCUMENTATION.md) | System design, financial methodology and evaluation |
+| [Agentic copilot](docs/AGENTIC_COPILOT.md) | Planning, tool use, fallback, autopilot and mandates |
+| [Security self-assessment](docs/SECURITY_SELF_ASSESSMENT.md) | Threat model, controls, tests and limitations |
+| [Sandbox execution evidence](docs/sandbox-evidence/SUMMARY.md) | Recorded scenario outcomes and audit logs |
+| [Deck and PDFs](https://drive.google.com/drive/folders/1sksHP-oYGp0sC7nAqAZzvl535y9GnbHF) | Original competition materials |
+
+**Detailed implementation reference**
+
+The following sections retain the original technical walkthrough, API reference, setup instructions, evaluation caveats and competition history.
 
 ---
 
