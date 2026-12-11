@@ -1,6 +1,6 @@
 # FinTechathon 2026 — International Track, Topic E (SME Finance Copilot)
 
-**Team GateKeepers** — Tarrush Saxena (product, copilot design, pitch) · Yogya Mittal (forecasting and financing logic) · Utkarsh Gupta (backend, policy engine, security). Bennett University, India.
+**Competition registration:** Team GateKeepers, Bennett University, India. **Development author:** Tarrush Saxena. This current index corrects the development attribution; original submitted materials are historical records.
 
 **Final version: v1.9, 18 Oct 2026** (git tag [`fintechathon-final`](https://github.com/TarrushSaxena/OneGate/releases/tag/fintechathon-final); `main` and `sme-copilot` point to the same commit).
 
@@ -24,7 +24,7 @@
 
 ## Prior work
 
-The SME copilot (`backend/sme/`, `frontend/sme.*`, `docs/` for the SME) was built for FinTechathon 2026 on top of the team's own **OneGate helpdesk** base (authentication, sessions, audit service, PII redaction), which the team earlier used at the PS18 hackathon (7–8 Oct 2026). Helpdesk documentation is in [`docs/helpdesk/`](../helpdesk/README.md).
+The SME copilot (`backend/sme/`, `frontend/sme.*`, `docs/` for the SME) was built for FinTechathon 2026 on top of the existing **OneGate helpdesk** base (authentication, sessions, audit service, PII redaction), which was earlier used at the PS18 hackathon (7–8 Oct 2026). Helpdesk documentation is in [`docs/helpdesk/`](../helpdesk/README.md).
 
 ## Run it
 
