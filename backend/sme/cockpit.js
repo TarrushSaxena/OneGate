@@ -62,7 +62,7 @@ function planFromPending(tenant, pend, all) {
   const borrow = financing.reduce((x, l) => x + l.amount, 0);
   const days = lines.length ? Math.min(...lines.map((a) => (LOAN_PRODUCTS.find((x) => x.id === a.params.product_id) || { max_days_to_disburse: 3 }).max_days_to_disburse)) : 3;
   const loanStatus = !lines.length ? null : (lines.some((a) => a.status === 'pending_approval') ? 'waiting' : 'submitted');
-  const sim = agent.simulate(tenant, { chase_invoice_ids: chase, financing, horizon_days: 45 });
+  const sim = agent.simulate(tenant, { chase_invoice_ids: chase, financing, horizon_days: 45 }, { withPath: true });
   return {
     chase_invoice_ids: chase, borrow_amount: borrow, borrow_disbursal_days: days,
     reminders_waiting: remWaiting, reminders_sent: remSent,
@@ -128,6 +128,8 @@ function cockpit(tenant, sme) {
         still_breaches_on: plan.first_breach_after_plan,
         expected_inflows: plan.expected_inflows,
       },
+      // Day-by-day low before/after the plan (read-only; used by the v2 runway chart).
+      path: plan.path,
     },
     lanes: {
       paid_by_mandate: all.filter((a) => a.status === 'executed' && a.mandate_id).slice(0, 6).map((a) => ({ id: a.id, summary: a.summary, mandate_id: a.mandate_id, receipt: a.receipt && a.receipt.reference })),

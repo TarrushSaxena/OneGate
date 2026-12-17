@@ -140,7 +140,7 @@ function makeTools(tenantId, actor) {
 //     discounted invoices' own receipts are removed (the buyer pays the financier).
 // A chased invoice's own forecast receipt is replaced by the reminder estimate, so it
 // is never counted twice.
-function simulate(tenant, { chase_invoice_ids = [], financing = [], borrow_amount = 0, borrow_product_id = null, borrow_disbursal_days = 3, horizon_days = 90 } = {}) {
+function simulate(tenant, { chase_invoice_ids = [], financing = [], borrow_amount = 0, borrow_product_id = null, borrow_disbursal_days = 3, horizon_days = 90 } = {}, { withPath = false } = {}) {
   const horizon = Math.min(90, Math.max(7, Number(horizon_days) || 90));
   const f = forecast(tenant, { horizon });
   const asOf = toMs(tenant.profile.as_of);
@@ -186,6 +186,9 @@ function simulate(tenant, { chase_invoice_ids = [], financing = [], borrow_amoun
     repayment_modelled: !unmodelled,
     first_breach_after_plan: breachAfter ? breachAfter.date : null,
     assumptions: ASSUMPTIONS,
+    // Day-by-day safety low before and after the plan, for the dashboard chart only.
+    // Opt-in (second argument), so the agent's tool observation is unchanged.
+    ...(withPath ? { path: f.series.map((p, i) => ({ date: p.date, before: Math.round(p.low), after: Math.round(after[i].low) })) } : {}),
   };
 }
 
