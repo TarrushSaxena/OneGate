@@ -21,7 +21,8 @@ body { min-height: 100vh; }
 .biz-t small { font-size: var(--t-12); color: var(--ink-700); white-space: nowrap; }
 .top-r { margin-left: auto; display: flex; align-items: center; gap: var(--s-3); }
 .roles { align-items: center; }
-.roles-l { font-size: var(--t-12); color: var(--ink-700); padding: 0 var(--s-2) 0 var(--s-2_5); font-weight: 520; }
+.roles-l { font-size: var(--t-12); color: var(--ink-700); padding: 0 var(--s-2) 0 var(--s-2_5); font-weight: 520; white-space: nowrap; }
+.roles button { white-space: nowrap; }
 .ap-pill { display: inline-flex; align-items: center; gap: var(--s-2); height: 34px; padding: 0 var(--s-3); border-radius: var(--r-pill); font-size: var(--t-13); font-weight: 580; border: 1px solid; white-space: nowrap; }
 .ap-pill .ap-sub { font-weight: 500; opacity: .85; }
 .ap-pill.on { color: var(--leaf); border-color: var(--leaf-a30); background: var(--leaf-bg); }
@@ -511,13 +512,28 @@ a.g:hover { color: var(--ink-1000); text-decoration: underline; text-underline-o
   .sms-msg time { justify-self: end; }
   .sms-code span { width: 30px; height: 36px; font-size: var(--t-18); }
 }
+/* tablets: one row still, but the company name keeps priority over the wordmark and labels */
+@media (min-width: 761px) and (max-width: 1080px) {
+  .brand-t, .roles-l, .biz .hide-sm { display: none !important; }
+  .biz { padding-left: var(--s-3); margin-left: 0; }
+  .biz-t b { overflow: visible; text-overflow: clip; }
+}
 @media (max-width: 760px) {
-  .topbar { padding: 0 var(--s-3); gap: var(--s-2); }
-  .brand-t, .hide-sm, .roles-l { display: none !important; }
-  .biz { padding-left: var(--s-2); margin-left: 0; gap: var(--s-2); border-left: 0; }
+  /* phones: the company name gets the whole first row (wraps to two lines if it must);
+     the role switcher drops to its own full-width row under it. --topbar-h follows, so the
+     sticky section strip and the owner's-phone banner sit below the taller bar. */
+  body:has(#roles:not([hidden])) { --topbar-h: 106px; }
+  .topbar { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 48px; align-content: center; padding: var(--s-2) var(--s-3); gap: var(--s-2) var(--s-2_5); }
+  .brand-t, .hide-sm { display: none !important; }
+  .biz { padding-left: 0; margin-left: 0; gap: var(--s-2); border-left: 0; }
   .biz-ic { display: none; }
+  .biz-t { flex: 1; }
+  .biz-t b { white-space: normal; overflow: visible; text-overflow: clip; font-size: var(--t-15); line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .top-r { display: contents; }
   .ap-pill { display: none !important; }
-  .roles button { padding: 0 var(--s-2); font-size: var(--t-12); height: 28px; }
+  .roles { grid-column: 1 / -1; display: flex; width: 100%; }
+  .roles-l { flex: none; padding: 0 var(--s-1) 0 var(--s-2_5); font-size: var(--t-12); }
+  .roles button { flex: 1 1 auto; padding: 0 var(--s-2); font-size: var(--t-13); }
   .lanes { grid-template-columns: 1fr; }
   .kpis { grid-template-columns: 1fr 1fr; gap: var(--s-2); }
   .kpis .kpi:last-child { grid-column: 1 / -1; }
@@ -561,7 +577,6 @@ a.g:hover { color: var(--ink-1000); text-decoration: underline; text-underline-o
   .fo-c { text-align: left; } .fo-c span { display: block; }
   .content > .kpis { order: 3; } .content > .lanes { order: 2; } .content > .grid { order: 4; }
   .biz-t small { display: none; }
-  .biz-t b { max-width: 34vw; }
   .ap-h { grid-template-columns: 36px minmax(0, 1fr); }
   .ap-h .chip { grid-column: 2; justify-self: start; }
   .gate .ap-row .btn-primary { flex: 1; }
