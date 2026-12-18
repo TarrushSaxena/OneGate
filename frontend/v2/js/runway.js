@@ -9,6 +9,8 @@
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const dShort = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MON[m - 1]}`; };
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // in-out cubic: the line is already on screen
+  // Colours come from tokens.css (read at draw time), so the chart follows the design system.
+  const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
 
   function create(svg, data, opts = {}) {
@@ -27,16 +29,17 @@
       let min = Math.min(...vals); let max = Math.max(...vals); const span = max - min; min -= span * 0.08; max += span * 0.06;
       const x = (i) => padL + (i / (pts.length - 1)) * (W - padL - padR);
       const y = (v) => padT + (1 - (v - min) / (max - min)) * (H - padT - padB);
+      const C = { brick: tok('--brick'), peacock: tok('--peacock'), ink: tok('--ink-1000'), zero: tok('--ink-500'), grid: tok('--line-1'), paper: tok('--paper-0') };
       const defs = el('defs', {}, svg);
       const hatch = el('pattern', { id: `hatch-${uid}`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-      el('rect', { width: 6, height: 6, fill: 'rgba(168,36,28,.035)' }, hatch);
-      el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'rgba(168,36,28,.16)', 'stroke-width': 1.4 }, hatch);
+      el('rect', { width: 6, height: 6, fill: C.brick, 'fill-opacity': '.035' }, hatch);
+      el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: C.brick, 'stroke-opacity': '.16', 'stroke-width': 1.4 }, hatch);
       const gA = el('linearGradient', { id: `gA-${uid}`, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
-      el('stop', { offset: '0%', 'stop-color': '#0B5D5B', 'stop-opacity': '.16' }, gA);
-      el('stop', { offset: '100%', 'stop-color': '#0B5D5B', 'stop-opacity': '0' }, gA);
+      el('stop', { offset: '0%', 'stop-color': C.peacock, 'stop-opacity': '.16' }, gA);
+      el('stop', { offset: '100%', 'stop-color': C.peacock, 'stop-opacity': '0' }, gA);
       const gB = el('linearGradient', { id: `gB-${uid}`, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
-      el('stop', { offset: '0%', 'stop-color': '#A8241C', 'stop-opacity': '.10' }, gB);
-      el('stop', { offset: '100%', 'stop-color': '#A8241C', 'stop-opacity': '0' }, gB);
+      el('stop', { offset: '0%', 'stop-color': C.brick, 'stop-opacity': '.10' }, gB);
+      el('stop', { offset: '100%', 'stop-color': C.brick, 'stop-opacity': '0' }, gB);
 
       // Danger zone: everything under the safety buffer, hatched.
       const yb = y(data.safety_buffer);
@@ -45,11 +48,11 @@
       const step = niceStep((max - min) / (o.compact ? 3 : 4));
       for (let v = Math.ceil(min / step) * step; v <= max; v += step) {
         const yy = y(v);
-        el('line', { x1: padL, x2: W - padR, y1: yy, y2: yy, stroke: v === 0 ? '#85878B' : '#E2DBCB', 'stroke-width': v === 0 ? 1 : 1, 'stroke-dasharray': v === 0 ? '' : '2 4' }, svg);
+        el('line', { x1: padL, x2: W - padR, y1: yy, y2: yy, stroke: v === 0 ? C.zero : C.grid, 'stroke-width': v === 0 ? 1 : 1, 'stroke-dasharray': v === 0 ? '' : '2 4' }, svg);
         const tx = el('text', { x: padL - 8, y: yy + 4, 'text-anchor': 'end', class: 'rw-tick' }, svg); tx.textContent = lakh(v);
       }
       // Buffer line with its label.
-      el('line', { x1: padL, x2: W - padR, y1: yb, y2: yb, stroke: '#17181B', 'stroke-width': 1.2, 'stroke-dasharray': '6 4' }, svg);
+      el('line', { x1: padL, x2: W - padR, y1: yb, y2: yb, stroke: C.ink, 'stroke-width': 1.2, 'stroke-dasharray': '6 4' }, svg);
       if (o.labels) {
         const bl = el('text', { x: x(Math.round((pts.length - 1) * 0.42)), y: yb + 15, 'text-anchor': 'start', class: 'rw-lab' }, svg); bl.textContent = `Safety buffer ${inr(data.safety_buffer)}`;
       }
@@ -63,31 +66,32 @@
       const bi = data.first_breach ? pts.findIndex((p) => p.date === data.first_breach) : -1;
       const brk = el('g', { class: 'rw-brk' }, svg);
       if (bi > 0) {
-        el('line', { x1: x(bi), x2: x(bi), y1: padT, y2: H - padB, stroke: '#A8241C', 'stroke-width': 1, 'stroke-dasharray': '2 3' }, brk);
+        el('line', { x1: x(bi), x2: x(bi), y1: padT, y2: H - padB, stroke: C.brick, 'stroke-width': 1, 'stroke-dasharray': '2 3' }, brk);
         if (o.labels) { const bt = el('text', { x: x(bi) + 6, y: padT + 10, class: 'rw-brkt' }, brk); bt.textContent = `First breach ${dShort(data.first_breach)}`; }
       }
       // Ghost of the "before" line (visible once morphing starts).
-      const ghost = el('path', { fill: 'none', stroke: '#A8241C', 'stroke-width': 1.5, 'stroke-dasharray': '3 4', opacity: 0, class: 'rw-ghost' }, svg);
+      const ghost = el('path', { fill: 'none', stroke: C.brick, 'stroke-width': 1.5, 'stroke-dasharray': '3 4', opacity: 0, class: 'rw-ghost' }, svg);
       const area = el('path', { fill: `url(#gB-${uid})` }, svg);
-      const line = el('path', { fill: 'none', stroke: '#A8241C', 'stroke-width': o.compact ? 2.25 : 2.75, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', class: 'rw-line' }, svg);
+      const line = el('path', { fill: 'none', stroke: C.brick, 'stroke-width': o.compact ? 2.25 : 2.75, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', class: 'rw-line' }, svg);
       // Low-point marker + label.
       const mk = el('g', { class: 'rw-mk' }, svg);
-      const ring = el('circle', { r: 9, fill: 'none', stroke: '#A8241C', 'stroke-opacity': '.25', 'stroke-width': 6 }, mk);
-      const dot = el('circle', { r: 4.5, fill: '#FBF9F4', stroke: '#A8241C', 'stroke-width': 2.25 }, mk);
+      const ring = el('circle', { r: 9, fill: 'none', stroke: C.brick, 'stroke-opacity': '.25', 'stroke-width': 6 }, mk);
+      const dot = el('circle', { r: 4.5, fill: C.paper, stroke: C.brick, 'stroke-width': 2.25 }, mk);
       const lab = el('g', { class: 'rw-callout' }, svg);
-      const labBg = el('rect', { rx: 6, ry: 6, fill: '#17181B' }, lab);
+      const labBg = el('rect', { rx: 6, ry: 6, fill: C.ink }, lab);
       const labT1 = el('text', { class: 'rw-cl1' }, lab);
       const labT2 = el('text', { class: 'rw-cl2' }, lab);
       const lowIdx = (k) => pts.reduce((bi, p, i, a) => (p[k] < a[bi][k] ? i : bi), 0);
       const iB = lowIdx('before'); const iA = lowIdx('after');
 
+      const COLS = [C.brick, C.peacock];
       function frame(tt) {
         const e = ease(tt);
         const v = pts.map((p) => p.before + (p.after - p.before) * e);
         const d = v.map((vv, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(vv).toFixed(1)}`).join('');
         line.setAttribute('d', d);
         area.setAttribute('d', `${d}L${x(pts.length - 1)},${H - padB}L${x(0)},${H - padB}Z`);
-        const col = mix('#A8241C', '#0B5D5B', e);
+        const col = mix(COLS[0], COLS[1], e);
         line.setAttribute('stroke', col); dot.setAttribute('stroke', col); ring.setAttribute('stroke', col);
         area.setAttribute('fill', e > 0.5 ? `url(#gA-${uid})` : `url(#gB-${uid})`);
         ghost.setAttribute('d', pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.before).toFixed(1)}`).join(''));

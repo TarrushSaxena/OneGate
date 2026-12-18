@@ -29,11 +29,36 @@
   --marigold:     #F2A900;  /* the one highlight hue: gate beam, hero CTA, focus halo */
   --marigold-600: #D69400;
   --marigold-100: #FBEFCF;
+  --marigold-50:  #FDF8EA;  /* gate block wash */
+  --marigold-200: #E6D6A8;  /* waiting-lane / gate-tile edge */
+  --marigold-300: #D9C285;  /* dashed gate border */
+  --marigold-400: #FFB914;  /* hero CTA hover */
+  --marigold-900: #8A6300;  /* hero CTA plinth on ink */
 
   /* ---- Semantic (always paired with an icon or a sign, never colour alone) ---- */
   --leaf:     #1A6E40;  --leaf-bg:  #E2EFE4;   /* positive, executed, stays above buffer */
   --brick:    #A8241C;  --brick-bg: #F7E3DF;   /* breach, blocked, rejected */
   --ochre:    #8A5300;  --ochre-bg: #FAEBCC;   /* waiting, warning, held back */
+  --leaf-50:  #F1F7F1;  --brick-50: #FBF1EE;  --ochre-50: #FDF6E6;   /* faint washes behind outcome text */
+  --white: #FFFFFF;     /* text on peacock / brick fills */
+  --paper-shine: #F3EEE2; /* skeleton shimmer highlight */
+
+  /* ---- Alpha tints (derived from the palette above; washes, hovers, overlays, chart fills) ---- */
+  --ink-a03: rgba(23,24,27,.03); --ink-a05: rgba(23,24,27,.05); --ink-a06: rgba(23,24,27,.06);
+  --ink-a085: rgba(23,24,27,.085); --ink-a18: rgba(23,24,27,.18); --ink-a42: rgba(23,24,27,.42);
+  --paper-a0: rgba(244,240,230,0); --paper-a60: rgba(251,249,244,.6); --paper-a70: rgba(251,249,244,.7); --paper-a92: rgba(244,240,230,.92);
+  --white-a60: rgba(255,255,255,.6); --white-a85: rgba(255,255,255,.85);
+  --line-a60: rgba(207,198,178,.6);
+  --marigold-a0: rgba(242,169,0,0); --marigold-a10: rgba(242,169,0,.10); --marigold-a13: rgba(242,169,0,.13);
+  --marigold-a25: rgba(242,169,0,.25); --marigold-a35: rgba(242,169,0,.35); --marigold-a45: rgba(242,169,0,.45);
+  --beam-core: rgba(255,247,226,.9);
+  --peacock-a04: rgba(11,93,91,.04); --peacock-a35: rgba(11,93,91,.35); --peacock-a60: rgba(220,235,231,.6);
+  --brick-a035: rgba(168,36,28,.035); --brick-a16: rgba(168,36,28,.16); --brick-a35: rgba(168,36,28,.35); --brick-wash: rgba(247,227,223,.55);
+  --leaf-a30: rgba(26,110,64,.3); --leaf-a45: rgba(26,110,64,.45); --leaf-a0: rgba(26,110,64,0); --leaf-wash: rgba(226,239,228,.65);
+  --ochre-a28: rgba(138,83,0,.28); --ochre-a35: rgba(138,83,0,.35);
+
+  /* ---- Receivable ageing ramp (0-30 … 180+ days) ---- */
+  --age-0: #9FC7BF; --age-1: #E8C25E; --age-2: #D98A4E; --age-3: #A8241C; --age-4: #5E120D;
 
   /* ---- Night band (one dark section on the landing; not the app canvas) ---- */
   --night:   #121316;
@@ -43,22 +68,28 @@
   --night-muted: #A7A39A;
   --leaf-night: #5CC98B;
   --brick-night: #FF8A7A;
+  --night-3: #24272C;
+  --peacock-night: #8FD8D2;
+  --night-dots: rgba(237,234,227,.07);
+  --leaf-night-a12: rgba(92,201,139,.12); --leaf-night-a14: rgba(92,201,139,.14);
+  --peacock-night-a14: rgba(124,205,199,.14); --marigold-night-a14: rgba(242,169,0,.14); --brick-night-a14: rgba(255,138,122,.14);
 
   /* ---- Type ---- */
   --font-ui: 'Schibsted Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --t-11: 0.6875rem; --t-12: 0.75rem; --t-13: 0.8125rem; --t-14: 0.875rem; --t-16: 1rem;
+  --t-10: 0.625rem; --t-11: 0.6875rem; --t-12: 0.75rem; --t-13: 0.8125rem; --t-14: 0.875rem; --t-15: 0.9375rem; --t-16: 1rem;
   --t-18: 1.125rem; --t-20: 1.25rem; --t-24: 1.5rem; --t-30: 1.875rem; --t-38: 2.375rem;
   --t-48: 3rem; --t-60: 3.75rem; --t-76: 4.75rem;
   --lh-tight: 1.08; --lh-snug: 1.25; --lh-body: 1.55;
 
   /* ---- Space (4-px base, Blade-style) ---- */
+  --s-px: 1px; --s-0_5: 2px; --s-1_5: 6px; --s-2_5: 10px; --s-3_5: 14px; /* half steps for dense UI */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
   --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px; --s-32: 128px;
 
   /* ---- Radius ---- */
-  --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 22px; --r-pill: 999px;
+  --r-2xs: 2px; --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 22px; --r-2xl: 28px; --r-pill: 999px;
 
   /* ---- Elevation (paper never floats far; glass floats) ---- */
   --e-0: 0 0 0 1px var(--line-1);
@@ -67,6 +98,17 @@
   --e-3: 0 2px 6px rgba(23,24,27,.08), 0 28px 64px -16px rgba(23,24,27,.30);
   --plinth-ink: 0 3px 0 0 var(--ink-1000);
   --plinth-peacock: 0 3px 0 0 var(--peacock-900);
+  --plinth-ink-down: 0 1px 0 0 var(--ink-1000);
+  --plinth-peacock-down: 0 1px 0 0 var(--peacock-900);
+  --plinth-night: 0 3px 0 0 var(--marigold-900);
+  --e-inset-hi: inset 0 1px 0 var(--white-a85), 0 1px 2px var(--ink-a06);   /* resting glass bar */
+  --e-selected: var(--e-1), 0 0 0 1px var(--line-1);                         /* selected segment / rail item */
+  --ring-marigold: 0 0 0 3px var(--marigold-a35);                            /* input focus, active OTP box */
+  --ring-thumb: 0 0 0 6px var(--marigold-a25);                               /* slider thumb while dragging */
+  --edge-peacock: inset 3px 0 0 var(--peacock);
+  --edge-leaf: inset 3px 0 0 var(--leaf); --edge-brick: inset 3px 0 0 var(--brick);
+  --edge-marigold: inset 3px 0 0 var(--marigold);                            /* "waiting" left edge */
+  --pulse-0: 0 0 0 0 var(--leaf-a45); --pulse-1: 0 0 0 5px var(--leaf-a0);   /* live dot */                              /* "best option" left edge */
 
   /* ---- Glass (navigation / control layer only — Apple HIG) ---- */
   --glass-bg: rgba(251, 249, 244, .64);
@@ -84,14 +126,15 @@
 
   /* ---- Layout ---- */
   --max: 1200px;
-  --focus: 0 0 0 2px var(--paper-0), 0 0 0 4px var(--ink-1000), 0 0 0 7px rgba(242,169,0,.45);
+  --topbar-h: 64px; --guard-h: 52px; --rail-w: 220px;
+  --focus: 0 0 0 2px var(--paper-0), 0 0 0 4px var(--ink-1000), 0 0 0 7px var(--marigold-a45);
 
   color-scheme: light;
 }
 
 /* ---------------- Base ---------------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 88px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--s-20) + var(--s-2)); }
 body {
   margin: 0; background: var(--paper-1); color: var(--ink-1000);
   font: 400 var(--t-16)/var(--lh-body) var(--font-ui);
@@ -108,17 +151,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--marigold-100); color: var(--ink-1000); }
 :focus { outline: none; }
 :focus-visible { outline: none; box-shadow: var(--focus); }
-a:focus-visible:not(.btn) { border-radius: 4px; }
+a:focus-visible:not(.btn) { border-radius: var(--r-xs); }
 .num { font-variant-numeric: lining-nums proportional-nums; letter-spacing: -0.01em; }
 .tnum { font-variant-numeric: lining-nums proportional-nums; } /* Schibsted's tabular comma is too wide for Indian grouping; right-aligned proportional figures read better */
-.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: calc(-1 * var(--s-px)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: var(--s-4); top: -60px; z-index: 100; background: var(--ink-1000); color: var(--paper-0); padding: var(--s-2) var(--s-4); border-radius: var(--r-sm); text-decoration: none; }
 .skip:focus-visible { top: var(--s-4); }
 
 /* Paper + dot grid canvas (the "ledger paper" ground) */
 .canvas-dots {
   background-color: var(--paper-1);
-  background-image: radial-gradient(circle at 1px 1px, rgba(23,24,27,.085) 1px, transparent 1.2px);
+  background-image: radial-gradient(circle at 1px 1px, var(--ink-a085) 1px, transparent 1.2px);
   background-size: 22px 22px;
 }
 
@@ -142,17 +185,17 @@ a:focus-visible:not(.btn) { border-radius: 4px; }
 .btn[disabled], .btn[aria-disabled='true'] { opacity: .55; cursor: not-allowed; transform: none; }
 .btn-sm { min-height: 32px; padding: 0 var(--s-3); font-size: var(--t-13); }
 .btn-lg { min-height: 52px; padding: 0 var(--s-6); font-size: var(--t-16); }
-.btn-primary { --b-bg: var(--peacock); --b-fg: #fff; --b-bd: var(--peacock-900); --b-sh: var(--plinth-peacock); }
-.btn-primary:hover { --b-bg: var(--peacock-700); color: #fff; }
-.btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--peacock-900); }
+.btn-primary { --b-bg: var(--peacock); --b-fg: var(--white); --b-bd: var(--peacock-900); --b-sh: var(--plinth-peacock); }
+.btn-primary:hover { --b-bg: var(--peacock-700); color: var(--white); }
+.btn-primary:active { transform: translateY(2px); box-shadow: var(--plinth-peacock-down); }
 /* The hero CTA: marigold with a hard ink plinth (CRED NeoPOP idea). Once per screen. */
 .btn-gate { --b-bg: var(--marigold); --b-fg: var(--ink-1000); --b-bd: var(--ink-1000); --b-sh: var(--plinth-ink); font-weight: 650; }
-.btn-gate:hover { --b-bg: #FFB914; }
-.btn-gate:active { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--ink-1000); }
+.btn-gate:hover { --b-bg: var(--marigold-400); }
+.btn-gate:active { transform: translateY(2px); box-shadow: var(--plinth-ink-down); }
 .btn-ghost { --b-bg: transparent; --b-bd: transparent; --b-sh: none; }
 .btn-ghost:hover { --b-bg: var(--paper-2); border-color: transparent; }
 .btn-danger { --b-fg: var(--brick); }
-.btn-danger:hover { --b-bg: var(--brick-bg); border-color: rgba(168,36,28,.35); }
+.btn-danger:hover { --b-bg: var(--brick-bg); border-color: var(--brick-a35); }
 .btn .spin { animation: spin 900ms linear infinite; }
 
 /* ---------------- Cards (solid paper, hairline border) ---------------- */
@@ -168,7 +211,7 @@ a:focus-visible:not(.btn) { border-radius: 4px; }
 
 /* ---------------- Chips / status ---------------- */
 .chip {
-  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; gap: var(--s-1_5); height: 24px; padding: 0 var(--s-2_5); border-radius: var(--r-pill);
   font-size: var(--t-12); font-weight: 560; line-height: 1; white-space: nowrap;
   background: var(--paper-2); color: var(--ink-900); border: 1px solid transparent;
 }
@@ -178,21 +221,21 @@ a:focus-visible:not(.btn) { border-radius: 4px; }
 .chip-ochre { background: var(--ochre-bg); color: var(--ochre); }
 .chip-peacock { background: var(--peacock-100); color: var(--peacock); }
 .chip-line { background: transparent; border-color: var(--line-2); color: var(--ink-900); }
-.tier { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .04em; font-weight: 500; padding: 3px 7px; border-radius: var(--r-xs); }
+.tier { font-family: var(--font-mono); font-size: var(--t-11); letter-spacing: .04em; font-weight: 500; padding: var(--s-0_5) var(--s-1_5); border-radius: var(--r-xs); }
 .tier-READ { background: var(--leaf-bg); color: var(--leaf); }
 .tier-SUGGEST { background: var(--peacock-100); color: var(--peacock); }
 .tier-EXECUTE { background: var(--ochre-bg); color: var(--ochre); }
 .tier-DENY { background: var(--brick-bg); color: var(--brick); }
 
 /* ---------------- Inputs ---------------- */
-.field { display: flex; flex-direction: column; gap: 6px; font-size: var(--t-13); color: var(--ink-900); font-weight: 520; }
+.field { display: flex; flex-direction: column; gap: var(--s-1_5); font-size: var(--t-13); color: var(--ink-900); font-weight: 520; }
 .input, select.input {
   height: 40px; padding: 0 var(--s-3); border-radius: var(--r-sm); border: 1px solid var(--line-2);
   background: var(--paper-0); color: var(--ink-1000); font-size: var(--t-14); width: 100%;
   transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
 }
 .input:hover { border-color: var(--line-3); }
-.input:focus-visible { border-color: var(--ink-1000); box-shadow: 0 0 0 3px rgba(242,169,0,.35); }
+.input:focus-visible { border-color: var(--ink-1000); box-shadow: var(--ring-marigold); }
 .input::placeholder { color: var(--ink-700); }
 .otp-input { font-family: var(--font-mono); letter-spacing: .32em; font-size: var(--t-18); text-align: center; font-weight: 500; }
 
@@ -207,17 +250,17 @@ a:focus-visible:not(.btn) { border-radius: 4px; }
 /* ---------------- Skeleton loaders ---------------- */
 .sk {
   display: block; border-radius: var(--r-sm); min-height: 12px;
-  background: linear-gradient(90deg, var(--paper-2) 0%, var(--paper-2) 40%, #F3EEE2 50%, var(--paper-2) 60%, var(--paper-2) 100%);
+  background: linear-gradient(90deg, var(--paper-2) 0%, var(--paper-2) 40%, var(--paper-shine) 50%, var(--paper-2) 60%, var(--paper-2) 100%);
   background-size: 300% 100%; animation: shimmer 1.4s var(--ease-in-out) infinite;
 }
-.sk-line { height: 12px; margin: 8px 0; }
-.sk-num { height: 28px; width: 60%; margin: 6px 0; }
+.sk-line { height: 12px; margin: var(--s-2) 0; }
+.sk-num { height: 28px; width: 60%; margin: var(--s-1_5) 0; }
 .sk-card { height: 96px; border-radius: var(--r-md); margin-bottom: var(--s-3); }
 
 /* ---------------- Toast ---------------- */
 .toasts { position: fixed; z-index: 60; left: 50%; bottom: var(--s-6); transform: translateX(-50%); display: flex; flex-direction: column; gap: var(--s-2); align-items: center; pointer-events: none; width: min(520px, calc(100vw - 32px)); }
 .toast {
-  pointer-events: auto; display: flex; align-items: center; gap: var(--s-2); padding: 10px var(--s-4); border-radius: var(--r-pill);
+  pointer-events: auto; display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2_5) var(--s-4); border-radius: var(--r-pill);
   background: var(--ink-1000); color: var(--paper-0); font-size: var(--t-14); box-shadow: var(--e-3);
   animation: toast-in var(--dur-4) var(--ease-spring) both;
 }
@@ -231,7 +274,7 @@ a:focus-visible:not(.btn) { border-radius: 4px; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(6px) scale(.98); } }
-@keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 0 rgba(26,110,64,.45); } 50% { box-shadow: 0 0 0 5px rgba(26,110,64,0); } }
+@keyframes pulse-dot { 0%, 100% { box-shadow: var(--pulse-0); } 50% { box-shadow: var(--pulse-1); } }
 @keyframes beam { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
 
 .rise { animation: rise var(--dur-4) var(--ease-out) both; }
@@ -246,3 +289,29 @@ a:focus-visible:not(.btn) { border-radius: 4px; }
 .btn:focus-visible, .seg button:focus-visible, .roles button:focus-visible, .chips-row button:focus-visible, .rail a:focus-visible, .nav-links a:focus-visible, .linkish:focus-visible, .phone-x:focus-visible, .nav-menu:focus-visible, .fold > summary:focus-visible, [tabindex='0']:focus-visible { box-shadow: var(--focus); outline: none; }
 .btn-primary:focus-visible { box-shadow: var(--plinth-peacock), var(--focus); }
 .btn-gate:focus-visible { box-shadow: var(--plinth-ink), var(--focus); }
+
+/* ---------------- Shared across landing + cockpit (one definition each) ---------------- */
+/* Logo mark: the arch is the gate, the marigold stroke is the beam */
+.logo .logo-bg { fill: var(--ink-1000); }
+.logo .logo-arch { stroke: var(--paper-0); }
+.logo .logo-beam { stroke: var(--marigold); }
+.brand { display: inline-flex; align-items: center; gap: var(--s-2_5); color: var(--ink-1000); text-decoration: none; font-weight: 680; letter-spacing: -0.02em; font-size: var(--t-16); }
+.brand:hover { color: var(--ink-1000); }
+
+/* Segmented control (runway before/after, role switcher) */
+.seg { display: inline-flex; padding: var(--s-0_5); gap: var(--s-0_5); border-radius: var(--r-pill); background: var(--ink-a06); }
+.seg button { border: 0; background: transparent; height: 30px; padding: 0 var(--s-3); border-radius: var(--r-pill); font-size: var(--t-13); font-weight: 560; color: var(--ink-900); cursor: pointer; transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2), box-shadow var(--dur-2); }
+.seg button:hover { color: var(--ink-1000); }
+.seg button[aria-pressed='true'] { background: var(--paper-0); color: var(--ink-1000); box-shadow: var(--e-selected); }
+
+/* Chart text (runway + forecast SVGs) */
+.rw-tick { font: 500 var(--t-11) var(--font-ui); fill: var(--ink-700); }
+.rw-lab { font: 600 var(--t-11) var(--font-ui); fill: var(--ink-1000); paint-order: stroke; stroke: var(--paper-0); stroke-width: 4px; stroke-linejoin: round; }
+.rw-cl1 { font: 650 var(--t-13) var(--font-ui); fill: var(--paper-0); }
+.rw-cl2 { font: 500 var(--t-11) var(--font-ui); fill: var(--line-2); }
+.rw-brkt { font: 600 var(--t-11) var(--font-ui); fill: var(--brick); paint-order: stroke; stroke: var(--paper-0); stroke-width: 3px; }
+
+/* Legend swatches */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1_5) var(--s-3_5); font-size: var(--t-12); color: var(--ink-700); }
+.lg { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid; margin-right: calc(-1 * var(--s-2)); vertical-align: middle; }
+.lg-before { border-color: var(--brick); } .lg-after { border-color: var(--peacock); } .lg-buf { border-top: 1.5px dashed var(--ink-1000); }

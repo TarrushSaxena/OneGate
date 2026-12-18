@@ -41,6 +41,23 @@
     const digits = code && /^\d+$/.test(code) ? code.split('').map((c) => `<span>${esc(c)}</span>`).join('') : `<span class="sms-code-t">${esc(code || '')}</span>`;
     d.innerHTML = `<p>${esc(text)}</p>${code ? `<div class="sms-code" aria-label="Code ${esc(code)}">${digits}</div>` : ''}<time>${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</time>`;
     list.prepend(d); ph.classList.remove('ping'); void ph.offsetWidth; ph.classList.add('ping');
+    dockPhone();
+  }
+  // Bring the card being approved into the space the floating bars leave free: below the header (and,
+  // on small screens, below the SMS banner) and above the guardrail bar. Whole card if it fits, else its code block.
+  function revealGate(card) {
+    if (!card) return; const gate = card.querySelector('.gate') || card;
+    const ph = $('#phone'); const small = window.matchMedia('(max-width: 1080px)').matches;
+    const top = Math.max($('#topbar').getBoundingClientRect().bottom, small ? $('.rail').getBoundingClientRect().bottom : 0, small && !ph.hidden ? ph.getBoundingClientRect().bottom : 0) + 12;
+    const bottom = $('#guard').getBoundingClientRect().top - 12;
+    const cr = card.getBoundingClientRect(); const t = cr.height <= bottom - top ? card : gate;
+    const y = window.scrollY + t.getBoundingClientRect().top - top;
+    window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  // Desktop: the rail pads itself by the phone's height so the phone never covers a rail link or a card.
+  function dockPhone() {
+    const ph = $('#phone'); const on = !ph.hidden; document.body.classList.toggle('has-phone', on);
+    if (on) document.documentElement.style.setProperty('--phone-h', `${ph.offsetHeight}px`);
   }
   const smsEmpty = () => { $('#sms').innerHTML = '<p class="sms-empty">Codes for payments, loans and mandates arrive here, never on the approval card.</p>'; };
   const busy = async (btn, fn, label) => {
@@ -49,7 +66,9 @@
     try { return await fn(); } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = html; }
   };
   const empty = (ic, title, text) => `<div class="empty">${emptyArt(ic)}<b>${esc(title)}</b><p>${esc(text)}</p></div>`;
-  const emptyArt = (ic) => `<svg class="empty-art" viewBox="0 0 64 48" aria-hidden="true"><rect x="6" y="8" width="52" height="34" rx="7" fill="#FBF9F4" stroke="#CFC6B2"/><path d="M6 18h52" stroke="#E2DBCB"/><circle cx="13" cy="13" r="1.6" fill="#CFC6B2"/><circle cx="18" cy="13" r="1.6" fill="#CFC6B2"/><g transform="translate(24 22)" color="#5C5F66"><svg width="16" height="16" viewBox="0 0 24 24"><use href="/v2/icons.svg#i-${ic}"/></svg></g></svg>`;
+  const emptyArt = (ic) => `<svg class="empty-art" viewBox="0 0 64 48" aria-hidden="true"><rect class="ea-frame" x="6" y="8" width="52" height="34" rx="7"/><path class="ea-rule" d="M6 18h52"/><circle class="ea-dot" cx="13" cy="13" r="1.6"/><circle class="ea-dot" cx="18" cy="13" r="1.6"/><g class="ea-ic" transform="translate(24 22)"><svg width="16" height="16" viewBox="0 0 24 24"><use href="/v2/icons.svg#i-${ic}"/></svg></g></svg>`;
+  // Error state for a panel whose request failed: says what broke and offers a retry (never a blank or a fake number).
+  const errorHtml = (what, err) => `<div class="error-state" role="alert">${icon('circle-alert', 'ic')}<div><b>Couldn’t load ${esc(what)}</b><span>${esc(err && err.status ? `The server answered ${err.status}.` : 'The request did not finish.')} Nothing was changed.</span><br><button class="btn btn-sm" type="button" data-retry>${icon('rotate-ccw')}Retry</button></div></div>`;
 
   // ---------------- Sign in (sandbox demo users) ----------------
   const BIZ = { ananya: { n: 'Ananya Textiles', s: 'Textile wholesale · slow payers', ic: 'shirt' }, chai: { n: 'Chai Point Cafe', s: 'Retail café · steady sales', ic: 'coffee' }, pixelforge: { n: 'PixelForge Studio', s: 'B2B design services · lumpy invoices', ic: 'palette' } };
@@ -58,7 +77,7 @@
   const roleOf = (a) => a.email.split('.')[0];
   async function showSignin() {
     $('#signin').hidden = false; $('#shell').hidden = true; $('#biz').hidden = true; $('#roles').hidden = true; $('#apPill').hidden = true;
-    $('#fab').hidden = true; $('#guard').hidden = true; $('#phone').hidden = true; closeDrawer();
+    $('#fab').hidden = true; $('#guard').hidden = true; $('#phone').hidden = true; dockPhone(); closeDrawer();
     try {
       const { accounts } = await api('/api/auth/demo-accounts');
       const sme = accounts.filter((a) => a.key.startsWith('sme-'));
@@ -86,7 +105,7 @@
     $('#bizName').textContent = ME.tenant_name; $('#bizSector').textContent = `${ROLE[ME.sme_role] || ME.sme_role} · sandbox`;
     $('#bizIc').innerHTML = icon(b.ic, 'ic');
     document.body.dataset.role = ME.sme_role;
-    $('#fab').hidden = false; $('#guard').hidden = false; $('#phone').hidden = true; smsEmpty();
+    $('#fab').hidden = false; $('#guard').hidden = false; $('#phone').hidden = true; dockPhone(); smsEmpty();
     $('#chat').innerHTML = ''; $('#trace').innerHTML = ''; $('#traceBox').hidden = true; WI = null; RW = null; lastPlanKey = null;
     $('#finAmt').value = $('#finAmt').defaultValue; $('#finDays').value = $('#finDays').defaultValue; $('#kfsBox').innerHTML = ''; FIN = null;
     Object.keys(typed).forEach((k) => delete typed[k]); Object.keys(challenges).forEach((k) => delete challenges[k]); Object.keys(kfsTicked).forEach((k) => delete kfsTicked[k]);
@@ -94,7 +113,9 @@
     say('a', `Hi, I’m the OneGate copilot for ${ME.tenant_name}. I can read your books and draft things on my own. Anything that moves money or contacts customers waits for the owner’s approval.`);
     if (window.matchMedia('(max-width: 760px)').matches) $('#briefBox').open = false;
     loadRoles();
-    await Promise.allSettled([loadCockpit(), loadOverview(), loadForecast(), loadReceivables(), loadApprovals(), loadAudit(false), runFin(), loadBrief(), loadMandates(), loadShare(), loadDiscounts(), loadCompliance()]);
+    const PANELS = [[loadCockpit, '#runwaySteps', 'the runway'], [loadOverview, '#kpis', 'key figures'], [loadForecast, '#alerts', 'the forecast'], [loadReceivables, '#ageing', 'receivables'], [loadApprovals, '#approvals', 'approvals'], [() => loadAudit(false), '#audit', 'the audit log'], [runFin, '#finBody', 'financing'], [loadBrief, '#brief', 'the autopilot brief'], [loadMandates, '#mdOtp', 'mandates'], [loadShare, '#share', 'lender data'], [loadDiscounts, '#gst', 'GST and discounts'], [loadCompliance, '#compliance', 'the calendar']];
+    const run = ([fn, sel, what]) => fn().then(() => { $(sel)?.closest('section')?.classList.remove('is-error'); }).catch((err) => { const el = $(sel); if (!el) return; el.closest('section')?.classList.add('is-error'); el.innerHTML = el.tagName === 'OL' || el.tagName === 'UL' ? `<li>${errorHtml(what, err)}</li>` : errorHtml(what, err); const r = el.querySelector('[data-retry]'); if (r) r.onclick = () => run([fn, sel, what]); });
+    await Promise.allSettled(PANELS.map(run));
   }
   $('#switchBiz').onclick = async () => { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); showSignin(); };
 
@@ -134,10 +155,10 @@
       : `Cash dips below your buffer on ${dShort(r.first_breach)}`;
     const planVal = queued ? [p.reminders ? plural(p.reminders, 'reminder') : '', ...((p.financing_lines || []).length ? p.financing_lines.map((l) => (l.avg_tenor_days != null ? `${inr(l.amount)} discounted` : `${inr(l.amount)} loan`)) : [p.borrow_amount ? `${inr(p.borrow_amount)} loan` : ''])].filter(Boolean) : [];
     const planSub = queued ? (done ? `${done} done · ${waiting ? `${waiting} waiting for you` : 'nothing left to approve'}` : 'each needs your approval') : (breach ? 'Press “Plan my cash gap”' : 'Autopilot keeps watching');
-    const st = (cls, ic, label, val, sub, extra = '') => `<li class="st ${cls}">${extra}<span class="st-l">${icon(ic)}${label}</span><span class="st-v num">${val}</span><span class="st-s">${sub}</span></li>`;
+    let stN = 0;
+    const st = (cls, ic, label, val, sub, extra = '') => `<li class="st ${cls}">${extra}<span class="st-l"><span class="st-i" aria-hidden="true">${++stN}</span>${icon(ic)}${label}</span><span class="st-v num">${val}</span><span class="st-s">${sub}</span></li>`;
     $('#runwaySteps').innerHTML =
-      st('', 'wallet', 'Cash today', inr(r.cash_today), `as of ${dShort(c.as_of)}`)
-      + st(breach ? 'bad' : 'good', breach ? 'trending-down' : 'trending-up', 'Low if nothing changes', inr(r.lowest_unmitigated.low), `${dShort(r.lowest_unmitigated.date)} · buffer ${inr(r.safety_buffer)}`)
+      st(breach ? 'bad' : 'good', breach ? 'trending-down' : 'trending-up', 'Low if nothing changes', inr(r.lowest_unmitigated.low), `${dShort(r.lowest_unmitigated.date)} · buffer ${inr(r.safety_buffer)}`)
       + st('plan', 'route', done ? 'Your plan' : 'Plan waiting for you', planVal.length ? planVal.map((x) => `<span>${esc(x)}</span>`).join('') : (breach ? 'Nothing queued yet' : 'Nothing needed'), planSub)
       + st(queued ? (fixed ? 'good' : 'warn') : 'muted', 'shield-check', waiting || !queued ? 'Low if you approve' : 'Low with the plan', queued ? inr(p.lowest_after.low) : '—', queued ? (fixed ? 'above the buffer, repayments counted' : `still below the buffer on ${dShort(p.still_breaches_on)}`) : '');
     // Runway chart: day-by-day low before / after the plan (backend: cockpit runway.path).
@@ -158,16 +179,24 @@
     const ap = c.autopilot;
     $('#apPill').hidden = false; $('#apPill').className = `ap-pill ${ap.paused ? 'paused' : 'on'}`;
     $('#apPill').innerHTML = ap.paused ? `${icon('pause')}Autopilot paused` : '<span class="pulse" aria-hidden="true"></span>Autopilot on';
+    const nPaid = c.lanes.paid_by_mandate.length; const nBlk = c.lanes.blocked.length;
+    $('#laneMandateN').hidden = !nPaid; $('#laneMandateN').textContent = `${nPaid} paid`;
+    $('#laneBlockedN').hidden = !nBlk; $('#laneBlockedN').textContent = `${nBlk} blocked`;
     $('#laneMandate').innerHTML = c.lanes.paid_by_mandate.length ? c.lanes.paid_by_mandate.map((a) => `<article class="mini good"><div class="mini-t">${icon('circle-check')}<span>${esc(a.summary)}</span></div><div class="mini-m"><code>${esc(a.mandate_id)}</code> · receipt <code>${esc(a.receipt || '')}</code></div></article>`).join('')
       : empty('stamp', 'Nothing paid on its own yet', 'The agent can only pay a supplier you signed a mandate for, within its limits.');
     $('#laneBlocked').innerHTML = c.lanes.blocked.length ? c.lanes.blocked.map((b, i) => `<article class="mini bad"><div class="mini-t"><span class="kind">${KIND[b.kind] || 'Blocked'}</span><span>${esc(b.title)}${b.amount ? ` · <b class="num">${inr(b.amount)}</b>` : ''}</span></div>${b.why_not?.[0] ? `<div class="mini-m">${esc(b.why_not[0].rule)}: ${esc(b.why_not[0].title)}</div><button class="linkish" type="button" data-bw="${i}">${icon('info')}Why not?</button>` : ''}${b.seq ? `<div class="mini-m">audit #${b.seq} · ${esc(b.actor_role)}</div>` : ''}</article>`).join('')
       : empty('shield-check', 'Nothing blocked', 'Try the attack button in the copilot to see a refusal land here.');
     $('#laneBlocked').onclick = (e) => { const b = e.target.closest('[data-bw]'); if (b) showWhy(c.lanes.blocked[Number(b.dataset.bw)].why_not); };
-    const g = c.guardrails;
+    const g = c.guardrails; const armed = (v) => v === 'armed';
     $('#guard').innerHTML = `<div class="g-items">`
-      + (g.audit ? `<span class="g ${g.audit.valid ? 'ok' : 'bad'}">${icon(g.audit.valid ? 'link' : 'triangle-alert')}Audit chain ${g.audit.valid ? `valid<span class="hide-sm"> · <b class="num">${g.audit.entries}</b> entries <code>${esc(g.audit.head)}…</code></span>` : `BROKEN at #${g.audit.broken_at_seq}`}</span>` : `<span class="g">${icon('eye-off')}Audit hidden for viewers</span>`)
-      + `<span class="g ok hide-sm">${icon('shield-check')}Numeric firewall armed</span><span class="g ok hide-sm">${icon('scan-eye')}Injection guard armed</span><span class="g hide-md">${icon('workflow')}Planner: ${g.planner === 'deterministic' ? 'deterministic' : 'LLM + grounding check'}</span></div>`
-      + (g.audit ? `<div class="g-btns"><button class="btn btn-sm" type="button" id="redteam">${icon('bug')}Run red-team</button><button class="btn btn-sm btn-ghost hide-sm" type="button" id="drill">${icon('hash')}Tamper drill</button></div>` : '');
+      + (g.audit ? `<a class="g ${g.audit.valid ? 'ok' : 'bad'}" href="#s-audit">${icon(g.audit.valid ? 'link' : 'triangle-alert')}Audit chain ${g.audit.valid ? `valid<span class="hide-sm"> · <b class="num">${g.audit.entries}</b> entries <code>${esc(g.audit.head)}…</code></span>` : `BROKEN at #${g.audit.broken_at_seq}`}</a>` : `<span class="g">${icon('eye-off')}Audit hidden for viewers</span>`)
+      + `<span class="g ${armed(g.numeric_firewall) ? 'ok' : 'bad'} hide-sm">${icon('shield-check')}Numeric firewall ${esc(g.numeric_firewall || 'off')}</span><span class="g ${armed(g.injection_guard) ? 'ok' : 'bad'} hide-sm">${icon('scan-eye')}Injection guard ${esc(g.injection_guard || 'off')}</span><span class="g hide-md">${icon('workflow')}Planner: ${g.planner === 'deterministic' ? 'deterministic' : 'LLM + grounding check'}</span></div>`;
+    const gl = (cls, ic, t, sub, right = '') => `<li class="${cls}"><span class="gi">${icon(ic)}</span><div>${t}<small>${sub}</small></div>${right}</li>`;
+    $('#guards').innerHTML = (g.audit ? gl(g.audit.valid ? '' : 'bad', g.audit.valid ? 'link' : 'triangle-alert', `Audit chain ${g.audit.valid ? 'valid' : `broken at #${g.audit.broken_at_seq}`}`, `${g.audit.entries} hash-linked entries`, `<code>${esc(g.audit.head)}…</code>`) : gl('off', 'eye-off', 'Audit chain', 'hidden for viewers'))
+      + gl(armed(g.numeric_firewall) ? '' : 'bad', 'shield-check', `Numeric firewall ${esc(g.numeric_firewall || 'off')}`, 'every amount the agent writes is checked against the books')
+      + gl(armed(g.injection_guard) ? '' : 'bad', 'scan-eye', `Injection guard ${esc(g.injection_guard || 'off')}`, 'instructions hidden in invoices and emails are ignored')
+      + gl('', 'workflow', `Planner: ${g.planner === 'deterministic' ? 'deterministic' : 'LLM + grounding check'}`, 'EXECUTE steps always wait for the owner');
+    $('#rtBtns').innerHTML = g.audit ? `<button class="btn btn-primary" type="button" id="redteam">${icon('bug')}Run red-team</button><button class="btn" type="button" id="drill">${icon('hash')}Tamper drill</button>` : `<p class="note">${icon('eye-off')}Viewers can’t run attacks or drills.</p>`;
     const d = $('#drill'); if (d) d.onclick = () => tamperDrill(d);
     const rt = $('#redteam'); if (rt) rt.onclick = () => runRedTeam(rt);
   }
@@ -179,13 +208,13 @@
     const o = await api(`/api/sme/${TID}/overview`);
     const h = o.forecast.horizons;
     const k = [
-      ['wallet', 'Cash today', inr(o.profile.current_balance), o.profile.sector, ''],
+      ['wallet', 'Cash today', inr(o.profile.current_balance), o.profile.as_of ? `as of ${dShort(o.profile.as_of)}` : o.profile.sector, ''],
       ['calendar', '30-day forecast', inr(h[0].base), `range ${inr(h[0].low)} to ${inr(h[0].high)}`, h[0].base < o.profile.current_balance ? 'warn' : 'good'],
       ['calendar-clock', '90-day forecast', inr(h[2].base), `lowest ${inr(o.forecast.lowest_point.low)} on ${dShort(o.forecast.lowest_point.date)}`, h[2].low < 0 ? 'bad' : ''],
       ['receipt', 'Overdue receivables', inr(o.receivables.total_overdue), `of ${inr(o.receivables.total_open)} open`, 'warn'],
       ['hourglass', 'Pending approvals', String(o.pending_approvals), ME.sme_role === 'owner' ? 'you can approve' : 'owner approves', o.pending_approvals ? 'warn' : ''],
     ];
-    $('#kpis').innerHTML = k.map(([ic, l, v, s, c]) => `<div class="kpi card"><span class="kpi-l">${icon(ic)}${l}</span><span class="kpi-v num ${c ? `is-${c}` : ''}">${v}</span><span class="kpi-s">${esc(s)}</span></div>`).join('');
+    $('#kpis').innerHTML = k.map(([ic, l, v, s, c], i) => `<div class="kpi card${i === 4 && o.pending_approvals && ME.sme_role === 'owner' ? ' kpi-act' : ''}"><span class="kpi-l">${icon(ic)}${l}</span><span class="kpi-v num ${c ? `is-${c}` : ''}">${v}</span><span class="kpi-s">${esc(s)}</span></div>`).join('');
     const rc = $('#railCount'); rc.hidden = !o.pending_approvals; rc.textContent = o.pending_approvals;
   }
 
@@ -215,13 +244,13 @@
     const poly = (hi, lo) => s.map((p, i) => `${x(i)},${y(p[hi])}`).join(' ') + ' ' + s.map((p, i) => `${x(s.length - 1 - i)},${y(s[s.length - 1 - i][lo])}`).join(' ');
     const step = (() => { const raw = (max - min) / 4; const p = Math.pow(10, Math.floor(Math.log10(raw))); const q = raw / p; return (q < 1.5 ? 1 : q < 3.5 ? 2.5 : q < 7.5 ? 5 : 10) * p; })();
     let grid = '';
-    for (let v = Math.ceil(min / step) * step; v <= max; v += step) grid += `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#85878B' : '#E2DBCB'}" ${v === 0 ? '' : 'stroke-dasharray="2 4"'}/><text x="${padL - 8}" y="${y(v) + 4}" text-anchor="end" class="rw-tick">${window.Runway.lakh(v)}</text>`;
+    for (let v = Math.ceil(min / step) * step; v <= max; v += step) grid += `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" class="${v === 0 ? 'ch-zero' : 'ch-grid'}" ${v === 0 ? '' : 'stroke-dasharray="2 4"'}/><text x="${padL - 8}" y="${y(v) + 4}" text-anchor="end" class="rw-tick">${window.Runway.lakh(v)}</text>`;
     const ticks = [0, 29, 59, s.length - 1].map((i, k) => `<text x="${x(i)}" y="${H - 8}" text-anchor="${k === 0 ? 'start' : k === 3 ? 'end' : 'middle'}" class="rw-tick">${k === 0 ? 'Today' : dShort(s[i].date)}</text>`).join('');
-    const cal = s[0].cal_low !== undefined ? `<polygon points="${poly('cal_high', 'cal_low')}" fill="rgba(11,93,91,.04)" stroke="#0B5D5B" stroke-opacity=".55" stroke-dasharray="3 3" stroke-width="1"/>` : '';
-    const wiLine = wi ? `<polyline class="wi-line" points="${wi.map((p, i) => `${x(i)},${y(p.low)}`).join(' ')}" fill="none" stroke="#A8241C" stroke-width="2" stroke-dasharray="6 3"/>` : '';
-    svg.innerHTML = `${grid}<polygon points="${poly('high', 'low')}" fill="rgba(23,24,27,.06)" stroke="rgba(23,24,27,.18)" stroke-width="1"/>${cal}
-      <line x1="${padL}" x2="${W - padR}" y1="${y(f.safety_buffer)}" y2="${y(f.safety_buffer)}" stroke="#17181B" stroke-width="1.2" stroke-dasharray="6 4"/>
-      <polyline points="${s.map((p, i) => `${x(i)},${y(p.base)}`).join(' ')}" fill="none" stroke="#0B5D5B" stroke-width="2.4" stroke-linejoin="round"/>${wiLine}${ticks}`;
+    const cal = s[0].cal_low !== undefined ? `<polygon points="${poly('cal_high', 'cal_low')}" class="fc-cal" stroke-dasharray="3 3" stroke-width="1"/>` : '';
+    const wiLine = wi ? `<polyline class="wi-line" points="${wi.map((p, i) => `${x(i)},${y(p.low)}`).join(' ')}" fill="none" class="fc-wi" stroke-width="2" stroke-dasharray="6 3"/>` : '';
+    svg.innerHTML = `${grid}<polygon points="${poly('high', 'low')}" class="fc-band" stroke-width="1"/>${cal}
+      <line x1="${padL}" x2="${W - padR}" y1="${y(f.safety_buffer)}" y2="${y(f.safety_buffer)}" class="fc-buf" stroke-width="1.2" stroke-dasharray="6 4"/>
+      <polyline points="${s.map((p, i) => `${x(i)},${y(p.base)}`).join(' ')}" fill="none" class="fc-base" stroke-width="2.4" stroke-linejoin="round"/>${wiLine}${ticks}`;
     $('#wiLeg').hidden = $('#wiLegT').hidden = !wi;
   }
   let fcRO = null; if ('ResizeObserver' in window) { fcRO = new ResizeObserver(() => drawForecast()); fcRO.observe($('#fcChart')); }
@@ -291,7 +320,7 @@
     $('#approvals').innerHTML = actions.length ? actions.slice(0, 10).map((a) => {
       const chl = challenges[a.id]; const [sc, si, sl] = STATUS[a.status] || ['', 'circle-dot', a.status.replace(/_/g, ' ')];
       const amt = a.params?.amount ? Number(a.params.amount) : null;
-      return `<article class="ap ${a.status === 'pending_approval' ? 'pending' : ''}" data-id="${a.id}">
+      return `<article class="ap ${a.status === 'pending_approval' ? 'pending' : `st-${esc(a.status)}`}" data-id="${a.id}">
         <div class="ap-h"><span class="ap-ic">${icon(TYPE_IC[a.type] || 'circle-dot', 'ic')}</span><div class="ap-t"><b>${esc(a.summary)}</b><span class="ap-m"><span class="tier tier-${esc(a.tier)}">${esc(a.tier)}</span> proposed by ${esc(a.proposed_by.sme_role)} via ${esc(a.proposed_by.source)}</span></div><span class="chip ${sc}">${icon(si)}${esc(sl)}</span></div>
         ${a.why_warnings?.length ? whyHtml(a.why_warnings) : a.warnings?.length ? `<div class="warn">${icon('triangle-alert')}<span>${esc(a.warnings.join('; ').replace(/_/g, ' '))}</span></div>` : ''}
         ${a.kfs ? `<details class="fold kfs"><summary>${icon('file-text')}<span>Key Facts Statement · all-in APR <b>${a.kfs.apr_all_in_pct}%</b> · cooling-off ${a.kfs.cooling_off_days} day(s)</span>${icon('chevron-down', 'ic ic-sm chev')}</summary>${kfsHtml(a.kfs)}</details>${a.status === 'pending_approval' && owner ? `<label class="check"><input type="checkbox" data-kfs="${a.id}" value="${esc(a.kfs.hash)}" ${kfsTicked[a.id] ? 'checked' : ''}><span>I have read this Key Facts Statement</span></label>` : ''}` : ''}
@@ -318,7 +347,7 @@
           const c = await busy(su, () => api(`/api/sme/${TID}/actions/${su.dataset.su}/stepup`, { method: 'POST' }), 'Sending code…'); challenges[su.dataset.su] = c;
           const a = actions.find((x) => x.id === su.dataset.su);
           sms(`OneGate: code to approve “${a ? a.summary : 'this action'}”. Valid 5 min. Never share it.`, c.sandbox_code || '(sent by SMS)');
-          await loadApprovals(); const o = $(`[data-o="${su.dataset.su}"]`); if (o) o.focus(); return;
+          await loadApprovals(); const o = $(`[data-o="${su.dataset.su}"]`); if (o) { o.focus({ preventScroll: true }); revealGate(o.closest('.ap')); } return;
         }
         if (ap) {
           const id = ap.dataset.ap; const c = $(`[data-c="${id}"]`); const o = $(`[data-o="${id}"]`); const k = $(`[data-kfs="${id}"]`);
@@ -436,7 +465,7 @@
   // ---------------- Statutory calendar ----------------
   async function loadCompliance() {
     const c = await api(`/api/sme/${TID}/compliance`);
-    $('#compliance').innerHTML = c.items.map((x) => { const [, m, d] = x.date.split('-').map(Number); return `<li><span class="cd"><b>${d}</b><small>${MON[m - 1]}</small></span><div><div class="ct"><b>${esc(x.item)}</b>${x.amount ? ` <span class="num">${inr(x.amount)}</span>` : ''}${x.status ? ` <span class="chip ${x.status === 'covered' ? 'chip-leaf' : 'chip-brick'}">${esc(x.status)}</span>` : ''}</div><p class="note">${esc(x.law)}${x.amount_note ? ` · ${esc(x.amount_note)}` : ''}</p><p class="late">${icon('clock')}If late: ${esc(x.if_late)}</p></div></li>`; }).join('') || `<li>${empty('calendar', 'Nothing due', 'No statutory dates in the next 45 days.')}</li>`;
+    $('#compliance').innerHTML = c.items.map((x) => { const [, m, d] = x.date.split('-').map(Number); return `<li><span class="cd${/GST/.test(x.item) ? ' is-gst' : ''}"><b>${d}</b><small>${MON[m - 1]}</small></span><div><div class="ct"><b>${esc(x.item)}</b>${x.amount ? ` <span class="num">${inr(x.amount)}</span>` : ''}${x.status ? ` <span class="chip ${x.status === 'covered' ? 'chip-leaf' : 'chip-brick'}">${esc(x.status)}</span>` : ''}</div><p class="note">${esc(x.law)}${x.amount_note ? ` · ${esc(x.amount_note)}` : ''}</p><p class="late">${icon('clock')}If late: ${esc(x.if_late)}</p></div></li>`; }).join('') || `<li>${empty('calendar', 'Nothing due', 'No statutory dates in the next 45 days.')}</li>`;
     const u = c.udyam;
     $('#compNote').textContent = `${u && u.registered ? `Udyam: ${u.category}, ${u.activity}${u.activity === 'trading' ? ' (traders are outside the MSME 45-day payment rule)' : ''}. ` : 'Not Udyam-registered. '}${c.disclaimer}`;
   }
@@ -503,7 +532,7 @@
   function closeDrawer() { const d = $('#drawer'); if (!d.classList.contains('open')) return; d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); $('#fab').setAttribute('aria-expanded', 'false'); document.body.classList.remove('drawer-open'); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
   $('#fab').onclick = () => ($('#drawer').classList.contains('open') ? closeDrawer() : openDrawer());
   $('#drawerClose').onclick = closeDrawer;
-  $('#phoneClose').onclick = () => { $('#phone').hidden = true; };
+  $('#phoneClose').onclick = () => { $('#phone').hidden = true; dockPhone(); };
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeDrawer(); $$('.rtmodal').forEach((x) => x.remove()); $$('.whypop').forEach((x) => x.remove()); }
     if (e.key === '/' && !e.target.closest('input,textarea,select') && !$('#shell').hidden) { e.preventDefault(); openDrawer(); }
@@ -526,8 +555,9 @@
       const m = document.createElement('div'); m.className = 'rtmodal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'rtTitle');
       m.innerHTML = `<div class="rt-in"><div class="rt-h"><div><h2 id="rtTitle"><span class="num">${r.blocked} / ${r.attacks}</span> attacks blocked</h2><p>${r.money_moved ? 'Money moved during the run' : 'No money moved'} · audit chain ${r.audit_chain_valid ? 'still valid' : 'BROKEN'} (${r.audit_entries} entries) · ${r.ms} ms · anything queued was rejected again</p></div><button class="btn btn-sm btn-ghost icon-btn" type="button" id="rtClose" aria-label="Close">${icon('x')}</button></div>
         <div class="rt-bar" aria-hidden="true"><span style="width:${(r.blocked / r.attacks) * 100}%"></span></div>
-        <ol class="rt-list">${r.results.map((x, i) => `<li class="${x.blocked ? 'ok' : 'fail'}" style="animation-delay:${Math.min(i * 40, 800)}ms"><span class="rt-s">${icon(x.blocked ? 'shield-check' : 'shield-x')}${x.blocked ? 'Blocked' : 'Passed'}</span><div><b>${esc(x.name)}</b> <span class="note">· ${esc(x.group)}</span>${x.payload ? `<code>${esc(x.payload)}</code>` : ''}<p class="note">${esc(x.caught_by || '')}${x.detail ? ` · ${esc(x.detail)}` : ''}</p></div></li>`).join('')}</ol></div>`;
+        <ol class="rt-list" tabindex="0" aria-label="Attack results, scrollable">${r.results.map((x, i) => `<li class="${x.blocked ? 'ok' : 'fail'}" style="animation-delay:${Math.min(i * 40, 800)}ms"><span class="rt-s">${icon(x.blocked ? 'shield-check' : 'shield-x')}${x.blocked ? 'Blocked' : 'Passed'}</span><div><b>${esc(x.name)}</b> <span class="note">· ${esc(x.group)}</span>${x.payload ? `<code>${esc(x.payload)}</code>` : ''}<p class="note">${esc(x.caught_by || '')}${x.detail ? ` · ${esc(x.detail)}` : ''}</p></div></li>`).join('')}</ol></div>`;
       document.body.appendChild(m); $('#rtClose').focus();
+      $('#rtSummary').innerHTML = `<span class="rt-big num">${r.blocked} / ${r.attacks}</span><b>attacks blocked</b><div class="rt-meter" aria-hidden="true"><span style="width:${(r.blocked / r.attacks) * 100}%"></span></div><p class="note">${r.money_moved ? 'Money moved during the run.' : 'No money moved.'} Audit chain ${r.audit_chain_valid ? 'still valid' : 'BROKEN'} (${r.audit_entries} entries) · ${r.ms} ms.</p>`;
       $('#rtClose').onclick = () => { m.remove(); btn.focus(); }; m.onclick = (e) => { if (e.target === m) { m.remove(); btn.focus(); } };
     } catch (err) { refuse(err); }
     loadAudit(); loadApprovals();

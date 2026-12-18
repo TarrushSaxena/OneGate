@@ -1,6 +1,7 @@
 # OneGate SME · Design system v2
 
 Tokens live in [`frontend/v2/css/tokens.css`](../../frontend/v2/css/tokens.css); every v2 page imports it first.
+No colour, font, radius, shadow or spacing value may be written outside it: see [CONSISTENCY.md](CONSISTENCY.md) and `node scripts/v2-token-lint.js`.
 References behind each decision are in [REFERENCES.md](REFERENCES.md).
 
 ## 1. Direction in one paragraph
@@ -80,10 +81,13 @@ Line heights: 1.08 display, 1.25 headings, 1.55 body. Headings use `text-wrap: b
 | Buttons `.btn` | default (paper), `.btn-primary` (peacock + plinth), `.btn-gate` (marigold + ink plinth), `.btn-ghost`, `.btn-danger`, sizes `-sm`/`-lg`. `scale(.97)` on press. Busy state swaps in a spinner and `aria-busy`. |
 | Cards `.card` | solid paper + hairline + `--e-1`. Header slot `.card-h`: title left, meta/action right, always in the same place. |
 | Chips / tiers | `.chip-leaf/-brick/-ochre/-peacock/-line`; tier badges `READ / SUGGEST / EXECUTE / DENY` in mono. |
-| Runway steps | four joined cells with chevrons: cash today → low if nothing changes → plan waiting → low if you approve. |
+| Runway steps | three numbered cells beside the chart (stacked on desktop, a row at tablet, a column on phones): low if nothing changes → plan waiting → low if you approve. Cash today lives in the KPI strip above. |
 | Runway chart | shared `js/runway.js`, real pixels (ResizeObserver), hatched danger zone under the buffer, first-breach marker, low-point callout, **before → after morph** (1.4 s, in-out cubic, colour brick → peacock, ghost of the old line stays dashed). |
 | Approval card `.ap` | marigold left edge while waiting; icon, summary, tier, status chip; KFS fold + tick; the **gate** block (re-type amount, 6-digit `one-time-code` input) only after "Approve · send code". Wrong code shakes the card. |
-| Lanes | Waiting for you (primary, larger), Paid under a mandate, Blocked by policy (each with a Why-not? link). |
+| Lanes | Waiting for you (primary, larger, marigold edge), Paid under mandate, Blocked by policy: bordered cards with an icon tile and a count chip in the header. |
+| Cockpit layout | glass top bar (company · role switcher · autopilot pill) → KPI strip → runway hero (title + actions, chart with before/after morph, steps) → lanes → 12-column panel grid (forecast + GST & TDS calendar, receivables, financing + lender view, discounts & GST, mandates + audit log, red-team & guardrails). |
+| Owner's phone | sandbox SMS. ≥1081 px it docks at the bottom of the rail column and the sticky rail shrinks by its height; ≤1080 px it is an SMS banner under the header and the card being approved is scrolled into the free space below it. |
+| Error state `.error-state` | brick wash, what failed, the HTTP status, "Nothing was changed", Retry. Never a blank panel or a placeholder number. |
 | Why-not card `.why` | rule chip, title, detail, fix line; pop-over variant `.whypop`. |
 | Tables `.tbl` | hairline rows, right-aligned money, risk as a bar + number; become stacked label/value rows under 760 px. |
 | Financing rows `.fo` | comparison rows with a total-cost bar; best option gets a peacock inset edge. |
