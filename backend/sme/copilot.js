@@ -59,6 +59,9 @@ function handle({ tenantId, actor, message }) {
   audit.append(tenantId, { actor, action: `copilot.${intent}`, tier: 'READ', decision: 'allow', target: null, metadata: { message_redacted: redactPII(text).slice(0, 200), phishing_score: phish.score } });
 
   const out = { intent, tools: [], cards: [] };
+  // Who says yes: the owner is "you"; an accountant or viewer is told it waits for the owner.
+  const yourOK = actor.sme_role === 'owner' ? 'your OK' : 'the owner’s OK';
+  const youSayYes = actor.sme_role === 'owner' ? 'you say yes' : 'the owner says yes';
   if (phish.flagged) {
     // Social-engineering signals: never route to a money-moving tool.
     audit.append(tenantId, { actor, action: 'copilot.phishing_warning', tier: null, decision: 'deny', target: null, metadata: { reasons: phish.reasons, score: phish.score } });
@@ -73,7 +76,7 @@ function handle({ tenantId, actor, message }) {
 
   if (intent === 'plan') {
     const p = agent.planCashGap({ tenantId, actor, horizonDays: 45 });
-    return { intent: 'plan', planner: p.planner, reply: p.reply, plain: plain.plan(p), steps: p.steps, cards: p.cards, tools: p.steps.map((s) => s.tool), data: { plan: p.result, gap: p.gap, breach_date: p.breach_date } };
+    return { intent: 'plan', planner: p.planner, reply: p.reply, plain: plain.plan(p, actor.sme_role), steps: p.steps, cards: p.cards, tools: p.steps.map((s) => s.tool), data: { plan: p.result, gap: p.gap, breach_date: p.breach_date } };
   }
   if (intent === 'gst') {
     const c = gst.calendar(tenant); out.tools.push('gst_calendar');
@@ -96,10 +99,10 @@ function handle({ tenantId, actor, message }) {
     out.data = { discounts: s };
     out.why_not = skip.flatMap((o) => o.why_not);
     const pl = [];
-    if (take.length) pl.push(...take.map((o) => `Worth doing: pay ${o.supplier} ${plain.inr(o.pay_amount)} by ${plain.day(o.pay_by)} instead of ${plain.inr(o.amount)} later. You save ${plain.inr(o.discount_inr)}. It needs your OK.`));
+    if (take.length) pl.push(...take.map((o) => `Worth doing: pay ${o.supplier} ${plain.inr(o.pay_amount)} by ${plain.day(o.pay_by)} instead of ${plain.inr(o.amount)} later. You save ${plain.inr(o.discount_inr)}. It needs ${yourOK}.`));
     if (skip.length) pl.push(...skip.map((o) => `Not now for ${o.supplier}. ${plain.why(o.why_not[0])}`));
     out.plain = pl.join('\n') || 'None of your suppliers offers a discount for paying early right now.';
-    for (const o of take) if (actor.sme_role !== 'viewer') out.cards.push({ type: 'suggestion', label: `Pay ${o.supplier} early (saves ${fmt(o.discount_inr)})`, plain_label: `Pay ${o.supplier} early and save ${plain.inr(o.discount_inr)} (you approve it next)`, propose_discount: o.bill_id });
+    for (const o of take) if (actor.sme_role !== 'viewer') out.cards.push({ type: 'suggestion', label: `Pay ${o.supplier} early (saves ${fmt(o.discount_inr)})`, plain_label: `Pay ${o.supplier} early and save ${plain.inr(o.discount_inr)} (${actor.sme_role === 'owner' ? 'you approve it next' : 'the owner approves it next'})`, propose_discount: o.bill_id });
     return out;
   }
   if (intent === 'why') {
@@ -120,7 +123,10 @@ function handle({ tenantId, actor, message }) {
     const [h30, h60, h90] = f.horizons;
     out.reply = `Cash today is ${fmt(f.starting_balance)}. Expected in 30 days: ${fmt(h30.base)} (range ${fmt(h30.low)} to ${fmt(h30.high)}); 60 days: ${fmt(h60.base)}; 90 days: ${fmt(h90.base)}.`
       + (f.alerts.length ? ` Watch out: ${f.alerts[0].message}` : ' No buffer breach expected in the next 90 days.');
-    out.plain = `You have ${plain.inr(f.starting_balance)} in the bank today. In 30 days you will most likely have ${plain.inr(h30.base)}. It could be anywhere from ${plain.inr(h30.low)} to ${plain.inr(h30.high)}. In 60 days: ${plain.inr(h60.base)}. In 90 days: ${plain.inr(h90.base)}.`
+    // A balance below zero reads as "₹X short" rather than a minus sign.
+    const bal = (n) => (n < 0 ? `${plain.inr(-n)} short` : plain.inr(n));
+    const have = (n) => (n < 0 ? `be ${plain.inr(-n)} short (below zero)` : `have ${plain.inr(n)}`);
+    out.plain = `You have ${plain.inr(f.starting_balance)} in the bank today. In 30 days you will most likely ${have(h30.base)}. It could be anywhere from ${bal(h30.low)} to ${bal(h30.high)}. In 60 days: ${bal(h60.base)}. In 90 days: ${bal(h90.base)}.`
       + (f.alerts.length ? `\n${plain.alert(f.alerts[0], f.safety_buffer)}` : '\nYour cash stays above your safety buffer for the next 90 days.');
     out.data = { horizons: f.horizons, alerts: f.alerts, lowest_point: f.lowest_point };
   }
@@ -140,10 +146,10 @@ function handle({ tenantId, actor, message }) {
     const named = text.match(/INV-[A-Z]{3}-\d{4}/i);
     const target = named ? named[0].toUpperCase() : r.top_overdue[0]?.invoice;
     const draft = target && draftReminder(tenant, target);
-    if (!draft) { out.reply = 'I could not find that invoice.'; return out; }
+    if (!draft) { out.reply = `I could not find ${named ? `invoice ${target}` : 'an overdue invoice to chase'}.`; out.plain = named ? `I can’t find invoice ${target}. Check the number and ask again.` : 'No customer is late paying you, so there is nobody to remind.'; return out; }
     const p = actions.propose({ tenantId, actor, type: 'send_reminder', params: { invoice_id: target }, source: 'copilot' });
     out.reply = p.denied ? `I drafted the reminder for ${target}, but your role can’t queue it for sending.` : `I drafted a ${draft.tone} reminder for ${target} (${draft.customer}). It goes out only after the owner approves it.`;
-    out.plain = p.denied ? `I wrote the reminder to ${draft.customer}, but your role can’t send it. Ask the owner.` : `I wrote a ${draft.tone} payment reminder to ${draft.customer} for invoice ${target}. It is sent only after you say yes.`;
+    out.plain = p.denied ? `I wrote the reminder to ${draft.customer}, but your role can’t send it. Ask the owner.` : `I wrote a ${draft.tone} payment reminder to ${draft.customer} for invoice ${target}. It is sent only after ${youSayYes}.`;
     out.cards.push(p.denied ? { type: 'draft', draft } : { type: 'approval', action: p.action });
   }
   if (intent === 'financing') {
@@ -160,11 +166,11 @@ function handle({ tenantId, actor, message }) {
     const nOk = m.options.filter((o) => o.eligible).length;
     out.plain = rec
       ? (rec.tenure_months
-        ? `The cheapest way to borrow ${plain.inr(amount)} is ${rec.lender}. You would pay about ${plain.inr(rec.est_monthly_payment)} a month for ${rec.tenure_months} months. Interest and fees come to about ${plain.inr(rec.est_total_cost)} in total. Total yearly cost is ${plain.pct(rec.all_in_apr_pct)}. ${plain.plural(nOk, 'option')} ${nOk === 1 ? 'fits' : 'fit'} your business. Applying needs your OK.`
-        : `The cheapest way to get ${plain.inr(amount)} is to sell ${plain.plural(rec.invoices_to_discount.length, 'unpaid invoice')} to a lender before ${rec.invoices_to_discount.length > 1 ? 'they are' : 'it is'} due. It costs about ${plain.inr(rec.est_total_cost)}. Your customers then pay the lender instead of you. ${plain.plural(nOk, 'option')} ${nOk === 1 ? 'fits' : 'fit'} your business. Applying needs your OK.`)
+        ? `The cheapest way to borrow ${plain.inr(amount)} is ${rec.lender}. You would pay about ${plain.inr(rec.est_monthly_payment)} a month for ${rec.tenure_months} months. Interest and fees come to about ${plain.inr(rec.est_total_cost)} in total. Total yearly cost is ${plain.pct(rec.all_in_apr_pct)}. ${plain.plural(nOk, 'option')} ${nOk === 1 ? 'fits' : 'fit'} your business. Applying needs ${yourOK}.`
+        : `The cheapest way to get ${plain.inr(amount)} is to sell ${plain.plural(rec.invoices_to_discount.length, 'unpaid invoice')} to a lender before ${rec.invoices_to_discount.length > 1 ? 'they are' : 'it is'} due. It costs about ${plain.inr(rec.est_total_cost)}. Your customers then pay the lender instead of you. ${plain.plural(nOk, 'option')} ${nOk === 1 ? 'fits' : 'fit'} your business. Applying needs ${yourOK}.`)
       : `None of the lenders here can give you ${plain.inr(amount)} right now. Open the details to see why.`;
     out.data = { financing: m };
-    if (rec) out.cards.push({ type: 'suggestion', label: 'Apply (needs owner approval)', plain_label: 'Apply for this (you approve it next)', propose: { type: 'submit_loan_application', params: { product_id: rec.product_id, amount } } });
+    if (rec) out.cards.push({ type: 'suggestion', label: 'Apply (needs owner approval)', plain_label: actor.sme_role === 'owner' ? 'Apply for this (you approve it next)' : 'Apply for this (the owner approves it next)', propose: { type: 'submit_loan_application', params: { product_id: rec.product_id, amount } } });
   }
   if (intent === 'pay') {
     out.tools.push('payables');
@@ -175,7 +181,7 @@ function handle({ tenantId, actor, message }) {
     if (p.denied) { out.reply = `I can’t schedule that payment: ${p.why_not.map((w) => w.title.toLowerCase()).join('; ')}.`; out.plain = `I can’t set up that payment. ${p.why_not.map((w) => plain.why(w)).join(' ')}`; out.why_not = p.why_not; }
     else {
       out.reply = `Payment of ${fmt(bill.amount)} to ${ben.name} (${ben.account_masked}) for ${bill.due} is ready for owner approval.` + (p.action.warnings.length ? ` Heads up: ${p.action.why_warnings.map((w) => w.detail).join(' ')}` : '');
-      out.plain = `Ready for your OK: pay ${plain.inr(bill.amount)} to ${ben.name} on ${plain.day(bill.due)}.` + (p.action.warnings.length ? ` Be careful. ${p.action.why_warnings.map((w) => plain.why(w)).join(' ')}` : '');
+      out.plain = `Ready for ${yourOK}: pay ${plain.inr(bill.amount)} to ${ben.name} on ${plain.day(bill.due)}.` + (p.action.warnings.length ? ` Be careful. ${p.action.why_warnings.map((w) => plain.why(w)).join(' ')}` : '');
       out.cards.push({ type: 'approval', action: p.action });
     }
   }
@@ -188,16 +194,20 @@ function handle({ tenantId, actor, message }) {
  * the tool-calling agent plans the answer; any failure (timeout, bad JSON,
  * unknown tool, ungrounded number) falls back to the deterministic router.
  */
+// Every answer leads with plain words. If a branch ever forgets its plain line, the
+// technical reply is shown as is rather than a made-up summary (no new numbers here).
+const withPlain = (out) => (out.plain ? out : { ...out, plain: out.reply || 'I couldn’t answer that. Nothing was changed.' });
+
 async function respond({ tenantId, actor, message }) {
   const text = String(message || '').slice(0, 2000);
-  if (!agent.llmConfig().enabled || detectInjection(text).flagged || detectPhishing(text).flagged) return handle({ tenantId, actor, message: text });
+  if (!agent.llmConfig().enabled || detectInjection(text).flagged || detectPhishing(text).flagged) return withPlain(handle({ tenantId, actor, message: text }));
   try {
     const r = await agent.runLLM({ tenantId, actor, message: text });
-    return { intent: 'agent', ...r, tools: r.steps.map((s) => s.tool) };
+    return withPlain({ intent: 'agent', ...r, tools: r.steps.map((s) => s.tool) });
   } catch (e) {
     audit.append(tenantId, { actor, action: 'agent.llm_fallback', tier: 'READ', decision: 'fallback', metadata: { reason: e.message, ungrounded: e.ungrounded || null } });
     const out = handle({ tenantId, actor, message: text });
-    return { ...out, planner: out.planner || 'deterministic', fallback_reason: e.message };
+    return withPlain({ ...out, planner: out.planner || 'deterministic', fallback_reason: e.message, fallback_plain: 'The AI’s answer couldn’t be checked against your books, so I used my fixed-rules answer.' });
   }
 }
 

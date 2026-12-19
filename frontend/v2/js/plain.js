@@ -43,6 +43,32 @@
   // An inline term with a definition. The definition is read out by screen readers and shown on hover, focus or tap.
   const term = (key, label) => GLOSS[key] ? `<button type="button" class="term" data-term="${key}">${esc(label)}<span class="sr-only"> (${esc(GLOSS[key])})</span></button>` : esc(label);
 
+  // Glossary terms inside free text (chat replies): the first use of each term in a block becomes
+  // the same tap-to-explain button as everywhere else. Longer names are listed before shorter ones.
+  const GLOSS_TEXT = [
+    ['gstr3b', 'GSTR-3B'], ['gstr1', 'GSTR-1|GST (?:sales )?return'], ['buffer', 'safety buffer'], ['apr', 'total yearly cost|all-in APR'],
+    ['kfs', 'Key Facts Statement|key facts|KFS'], ['treds', 'TReDS(?:-style)?'], ['mandate', 'auto-pay permissions?|mandates?'],
+    ['itc', 'input tax credit|tax credit|ITC'], ['gst', 'GST'], ['tds', 'TDS'], ['otp', 'one-time code|6-digit code'],
+    ['audit', 'activity record|audit (?:log|chain)'], ['instalment', 'instalments?'], ['coolingoff', 'cooling-off|free exit period'],
+    ['pessimistic', 'careful forecast|pessimistic (?:forecast|case)'], ['nbfc', 'NBFC'], ['overdue', 'overdue'], ['msme', 'MSME'], ['udyam', 'Udyam'],
+  ];
+  const GLOSS_RX = new RegExp(`\\b(?:${GLOSS_TEXT.map(([, src]) => `(${src})`).join('|')})\\b`, 'gi');
+  // Escapes the text, then links glossary terms. used: a Set shared across the parts of one reply.
+  function glossify(text, used = new Set()) {
+    return esc(text).replace(GLOSS_RX, (m, ...g) => {
+      const i = g.slice(0, GLOSS_TEXT.length).findIndex((x) => x !== undefined); const k = GLOSS_TEXT[i]?.[0];
+      if (!k || used.has(k)) return m; used.add(k); return term(k, m);
+    })
+      // keep "(" before and punctuation after a term on the same line as the term
+      .replace(/(\(?)(<button type="button" class="term"[^]*?<\/button>)([.,;:!?)]*)/g, (m, a, btn, z) => (a || z ? `<span class="nw">${a}${btn}${z}</span>` : btn))
+      // technical codes and ISO dates (2026-10-20, GSTR-2B, INV-ANA-0001) never break at their hyphens
+      .replace(/\b(\d{4}-\d{2}(?:-\d{2})?|[A-Z]{2,}(?:-[A-Z0-9]+)+)\b/g, '<span class="nw">$1</span>')
+      // a date like "20 Oct" never splits across lines
+      .replace(/\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, '$1\u00a0$2');
+  }
+  // A multi-line plain reply: one line per sentence group, glossary terms linked.
+  const lines = (text, used = new Set()) => String(text || '').split('\n').filter((l) => l.trim()).map((l) => `<span class="pl-line">${glossify(l, used)}</span>`).join('');
+
   // ---------------- "Show details" toggles (button + region, aria-expanded) ----------------
   const OPEN = new Set(); let MID = 0;
   // key: stable id so a re-rendered card keeps its toggle state. label: the toggle's words.
@@ -231,5 +257,5 @@
     return { title: esc(it), text: esc(x.if_late ? `If late: ${x.if_late}` : '') };
   }
 
-  window.Plain = { esc, inr, day, month, pct, plural, list, isoToDay, term, more, techToggle, applyTech, why, whyHtml, action, audit, WHO, TOOLS, calItem, GLOSS };
+  window.Plain = { esc, inr, day, month, pct, plural, list, isoToDay, term, glossify, lines, more, techToggle, applyTech, why, whyHtml, action, audit, WHO, TOOLS, calItem, GLOSS };
 })();

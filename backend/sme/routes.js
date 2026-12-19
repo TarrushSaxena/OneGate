@@ -103,7 +103,7 @@ router.post('/:tid/copilot', async (req, res, next) => {
 router.post('/:tid/agent/plan', gate('recommend_financing'), (req, res) => {
   const horizon = Math.min(90, Math.max(14, Number(req.body?.horizon_days) || 45));
   const p = agent.planCashGap({ tenantId: req.sme.tenant_id, actor: req.smeActor, horizonDays: horizon });
-  res.json({ ...p, plain: plain.plan(p) }); // `plain`: additive plain-English summary for the v2 dashboard
+  res.json({ ...p, plain: plain.plan(p, req.smeActor.sme_role) }); // `plain`: additive plain-English summary for the v2 dashboard
 });
 router.get('/:tid/agent/tools', gate('view_overview'), (req, res) => {
   const tools = agent.makeTools(req.sme.tenant_id, req.smeActor);

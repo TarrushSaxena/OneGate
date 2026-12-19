@@ -24,7 +24,7 @@ function alert(a, buffer) {
 }
 
 /** The cash-gap plan (agent.planCashGap result) in plain words, one sentence group per line. */
-function plan(p) {
+function plan(p, role = 'owner') {
   if (!p) return '';
   const r = p.result || {};
   if (!p.gap) {
@@ -55,7 +55,7 @@ function plan(p) {
     ? `If you say yes to all of this, your lowest cash improves to ${inr(sim.lowest_after?.low)} on ${day(sim.lowest_after?.date)}. But it still drops below your safety buffer on ${day(sim.first_breach_after_plan)}.`
     : `If you say yes to all of this, your lowest cash becomes ${inr(sim.lowest_after?.low)} on ${day(sim.lowest_after?.date)}. That stays above your safety buffer, even after loan repayments.`);
   const cards = (p.cards || []).length;
-  if (cards) lines.push(`${plural(cards, 'step')} ${cards === 1 ? 'is' : 'are'} waiting for your OK. Nothing happens until you say yes.`);
+  if (cards) lines.push(role === 'owner' ? `${plural(cards, 'step')} ${cards === 1 ? 'is' : 'are'} waiting for your OK. Nothing happens until you say yes.` : `${plural(cards, 'step')} ${cards === 1 ? 'is' : 'are'} waiting for the owner’s OK. Nothing happens until they say yes.`);
   return lines.join('\n');
 }
 

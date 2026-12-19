@@ -100,6 +100,14 @@ const codeOf = (p) => p.$$eval('#sms .sms-msg:first-child .sms-code span', (s) =
     ok('copilot: attack is blocked', (await p.$$('#chat .msg.sec')).length >= 1);
     await p.fill('#q', 'Is my next GST payment covered?'); await p.press('#q', 'Enter'); await p.waitForTimeout(1800);
     ok('copilot: question answered', (await p.$$('#chat .msg.a:not(.typing)')).length >= 3);
+    const last = p.locator('#chat .msg.a:not(.typing)').last();
+    const shown = await last.evaluate((m) => { const c = m.querySelector('.msg-b').cloneNode(true); c.querySelectorAll('.more,.sr-only').forEach((x) => x.remove()); return c.textContent; });
+    ok('chat: plain reply shown first', /Your next GST payment is ₹[\d,]+, due on \d{1,2}\s\w{3}/.test(shown) && !/GSTR-3B|\d{4}-\d{2}-\d{2}/.test(shown), shown.slice(0, 80));
+    ok('chat: glossary term in the reply explains itself', (await last.locator('.msg-b > .pl-line .term').count()) >= 1);
+    const det = last.locator('.more-btn');
+    ok('chat: technical reply collapsed behind "Show details"', (await det.getAttribute('aria-expanded')) === 'false' && !(await last.locator('.more-b').isVisible()));
+    await det.click(); ok('chat: "Show details" reveals the exact technical reply', /GSTR-3B/.test(await last.locator('.more-b').textContent()));
+    ok('chat: empty state gone once there are messages', !(await p.$('#chatEmpty')));
     await p.keyboard.press('Escape'); ok('Esc closes drawer', !(await p.$eval('#drawer', (d) => d.classList.contains('open'))));
     await p.keyboard.press('/'); await p.waitForTimeout(300); ok('"/" opens the copilot', await p.$eval('#drawer', (d) => d.classList.contains('open'))); await p.keyboard.press('Escape');
   });

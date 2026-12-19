@@ -415,6 +415,13 @@ a.g:hover { color: var(--ink-1000); text-decoration: underline; text-underline-o
 .msg.sec .msg-b { border-color: var(--brick-a35); background: var(--brick-50); }
 .msg-note { display: flex; gap: var(--s-1_5); margin-top: var(--s-2); font-size: var(--t-12); color: var(--brick); font-weight: 560; white-space: normal; }
 .msg-why { margin-left: var(--s-8); }
+.msg-b .more { margin-top: var(--s-2); white-space: normal; }
+.msg-tech { color: var(--ink-900); font-size: var(--t-13); }
+.msg-note > span { min-width: 0; }
+.nw { white-space: nowrap; }
+.msg-act > span { min-width: 0; }
+.chat-empty { margin: auto 0; padding: var(--s-4); border-radius: var(--r-md); border: 1px dashed var(--line-2); color: var(--ink-700); font-size: var(--t-13); line-height: var(--lh-body); text-align: center; }
+.chat-empty b { display: block; margin-bottom: var(--s-1); color: var(--ink-1000); font-size: var(--t-14); }
 .msg-act { align-self: flex-start; margin-left: var(--s-8); }
 .dots { display: inline-flex; gap: var(--s-1); padding: var(--s-1) var(--s-0_5); }
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-700); animation: blink 1.2s infinite ease-in-out; }
@@ -633,6 +640,9 @@ a.g:hover { color: var(--ink-1000); text-decoration: underline; text-underline-o
   .fab { right: var(--s-3); width: 40px; height: 40px; bottom: calc(var(--s-1_5) + env(safe-area-inset-bottom)); padding: 0; justify-content: center; }
   .fab span, .fab kbd { display: none; }
   .whypop { right: var(--s-3); bottom: calc(var(--guard-h) + var(--s-5)); }
+  .chips-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s-4)); padding-left: var(--s-4); padding-right: var(--s-4); scroll-padding-inline: var(--s-4); }
+  .chips-row::-webkit-scrollbar { display: none; }
+  .chips-row button { flex: none; }
   .drawer { top: auto; height: min(86vh, 720px); right: var(--s-2); left: var(--s-2); bottom: calc(var(--s-2) + env(safe-area-inset-bottom)); width: auto; transform: translateY(calc(100% + var(--s-4))); }
   .signin-card { padding: var(--s-5); }
   .signin-top h1 { font-size: var(--t-30); }

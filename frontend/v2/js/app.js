@@ -22,6 +22,7 @@
   // Plain-language layer (js/plain.js): plain words first, technical text behind "Show details".
   const P = window.Plain; const term = P.term; const more = P.more;
   const txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+  const CHAT_EMPTY = `<div class="chat-empty" id="chatEmpty"><b>Ask about your money in your own words.</b><p>Or tap a question below. Answers come in plain English first. Tap “Show details” under an answer for the exact figures.</p></div>`;
   const paras = (s) => String(s || '').split('\n').filter(Boolean).map((l) => `<span class="pl-line">${esc(l)}</span>`).join('');
   function toast(t, ic = 'check') {
     const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = `${icon(ic)}<span>${esc(t)}</span>`;
@@ -113,7 +114,7 @@
     $('#bizIc').innerHTML = icon(b.ic, 'ic');
     document.body.dataset.role = ME.sme_role;
     $('#fab').hidden = false; $('#guard').hidden = false; $('#phone').hidden = true; dockPhone(); smsEmpty();
-    $('#chat').innerHTML = ''; $('#trace').innerHTML = ''; $('#traceBox').hidden = true; WI = null; RW = null; lastPlanKey = null; CK = null; OV = null; RV = null;
+    $('#chat').innerHTML = CHAT_EMPTY; $('#trace').innerHTML = ''; $('#traceBox').hidden = true; WI = null; RW = null; lastPlanKey = null; CK = null; OV = null; RV = null;
     $('#finAmt').value = $('#finAmt').defaultValue; $('#finDays').value = $('#finDays').defaultValue; $('#kfsBox').innerHTML = ''; FIN = null;
     Object.keys(typed).forEach((k) => delete typed[k]); Object.keys(challenges).forEach((k) => delete challenges[k]); Object.keys(kfsTicked).forEach((k) => delete kfsTicked[k]);
     ['#wiDelay', '#wiSales', '#wiSup', '#wiOne'].forEach((id) => { $(id).value = 0; }); wiIdle(); $('#wiReset').hidden = true;
@@ -581,31 +582,47 @@
   $('#finBody').onclick = (e) => { const b = e.target.closest('[data-kfsi]'); if (!b || !FIN) return; const o = FIN.options[Number(b.dataset.kfsi)]; $('#kfsBox').innerHTML = `<div class="kfs-card"><div class="card-h"><h3>${icon('file-text')}Key facts · ${esc(o.lender)}</h3><button class="btn btn-sm btn-ghost icon-btn" type="button" aria-label="Close key facts" data-x>${icon('x')}</button></div><p class="kfs-plain">${kfsPlain(o.kfs)}</p>${more(`kfs:${o.product_id}`, kfsHtml(o.kfs), 'Key Facts Statement, for your accountant')}</div>`; $('#kfsBox [data-x]').onclick = () => { $('#kfsBox').innerHTML = ''; }; };
 
   // ---------------- Copilot drawer ----------------
+  // Every reply: plain words first (glossary terms tap to explain), the exact technical reply behind "Show details".
   let msgN = 0;
   // text: plain words (shown). extra.tech: the original technical reply, collapsed. extra.note: a plain notice; extra.noteTech: its technical form.
   function say(who, text, extra = {}) {
-    const d = document.createElement('div'); d.className = `msg ${who}${extra.sec ? ' sec' : ''}`; const n = ++msgN;
-    d.innerHTML = (who === 'a' ? `<span class="msg-av" aria-hidden="true">${icon(extra.sec ? 'shield-alert' : 'bot')}</span>` : '') + `<div class="msg-b">${esc(text)}${extra.note ? `<span class="msg-note">${icon('shield-check')}${esc(extra.note)}</span>` : ''}${extra.tech || extra.noteTech ? more(`msg:${n}`, `${extra.tech ? `<p>${esc(extra.tech)}</p>` : ''}${extra.noteTech ? `<p class="note">${esc(extra.noteTech)}</p>` : ''}`) : ''}</div>`;
+    $('#chatEmpty')?.remove();
+    const d = document.createElement('div'); d.className = `msg ${who}${extra.sec ? ' sec' : ''}`; const n = ++msgN; const used = new Set();
+    const body = who === 'a' ? P.lines(text, used) : esc(text);
+    const tech = extra.tech || extra.noteTech ? more(`msg:${n}`, `${extra.tech ? `<p class="msg-tech">${P.lines(extra.tech, used)}</p>` : ''}${extra.noteTech ? `<p class="note">${esc(extra.noteTech)}</p>` : ''}`) : '';
+    d.innerHTML = (who === 'a' ? `<span class="msg-av" aria-hidden="true">${icon(extra.sec ? 'shield-alert' : 'bot')}</span>` : '') + `<div class="msg-b">${body}${extra.note ? `<span class="msg-note">${icon('shield-check')}<span>${P.glossify(extra.note, used)}</span></span>` : ''}${tech}</div>`;
     $('#chat').appendChild(d); $('#chat').scrollTop = 1e9;
   }
-  function typing() { const d = document.createElement('div'); d.className = 'msg a typing'; d.innerHTML = `<span class="msg-av" aria-hidden="true">${icon('bot')}</span><div class="msg-b"><span class="dots"><i></i><i></i><i></i></span></div>`; $('#chat').appendChild(d); $('#chat').scrollTop = 1e9; return d; }
+  function typing() { $('#chatEmpty')?.remove(); const d = document.createElement('div'); d.className = 'msg a typing'; d.innerHTML = `<span class="msg-av" aria-hidden="true">${icon('bot')}</span><div class="msg-b"><span class="sr-only">Your assistant is answering</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`; $('#chat').appendChild(d); $('#chat').scrollTop = 1e9; return d; }
   async function ask(q) {
     if (!q.trim()) return; openDrawer(); say('u', q); const t = typing();
     try {
       const r = await api(`/api/sme/${TID}/copilot`, { method: 'POST', body: { message: q } }); t.remove();
       const fb = r.fallback_reason ? `LLM answer rejected (${r.fallback_reason.replace(/_/g, ' ')}); deterministic answer shown.` : '';
-      say('a', r.plain || r.reply || '…', { sec: r.blocked || r.intent === 'phishing_warning', tech: r.plain ? r.reply : '', note: r.notice_plain || (r.plain ? '' : r.security_notice) || (fb ? 'The AI’s answer couldn’t be checked against your books, so I used my fixed-rules answer.' : ''), noteTech: [r.notice_plain ? r.security_notice : '', fb].filter(Boolean).join(' ') });
+      const fbPlain = r.fallback_reason ? (r.fallback_plain || 'The AI’s answer couldn’t be checked against your books, so I used my fixed-rules answer.') : '';
+      const shown = r.plain || r.reply || 'I couldn’t answer that. Nothing was changed.';
+      say('a', shown, {
+        sec: r.blocked || r.intent === 'phishing_warning',
+        tech: r.reply && r.reply !== shown ? r.reply : '',
+        note: [r.notice_plain || (r.plain ? '' : r.security_notice), fbPlain].filter(Boolean).join(' '),
+        noteTech: [r.security_notice && (r.notice_plain || r.plain) ? r.security_notice : '', fb].filter(Boolean).join(' '),
+      });
       if (r.why_not?.length) { const w = document.createElement('div'); w.className = 'msg-why'; w.innerHTML = whyHtml(r.why_not, `chat${msgN}`); $('#chat').appendChild(w); $('#chat').scrollTop = 1e9; }
       if (r.steps?.length) renderTrace(r.steps, r.planner);
       for (const c of r.cards || []) if (c.type === 'suggestion' && ME.sme_role !== 'viewer') {
-        const b = document.createElement('button'); b.className = 'btn btn-sm msg-act'; b.type = 'button'; b.innerHTML = `${icon('arrow-right')}${esc(c.plain_label || c.label)}`;
+        const b = document.createElement('button'); b.className = 'btn btn-sm msg-act'; b.type = 'button'; b.innerHTML = `${icon('arrow-right')}<span>${esc(c.plain_label || c.label)}</span>`;
         b.onclick = async () => {
           try { if (c.propose_discount) await api(`/api/sme/${TID}/discounts/${c.propose_discount}/propose`, { method: 'POST' }); else await api(`/api/sme/${TID}/actions`, { method: 'POST', body: c.propose }); toast('Added to “Waiting for you”', 'hourglass'); loadApprovals(); } catch (err) { refuse(err); }
           b.remove();
         };
         $('#chat').appendChild(b);
       }
-    } catch (err) { t.remove(); say('a', 'Sorry, that didn’t work. Nothing was changed. Please ask again.', { tech: `Error: ${err.message}` }); }
+    } catch (err) {
+      t.remove();
+      const m = err.status === 401 ? 'You have been signed out. Nothing was changed. Sign in again to keep going.'
+        : { policy_denied: 'Your role can’t do that. Nothing was changed. Ask the owner.', no_sme_membership: 'You don’t have access to this business. Nothing was changed.', tenant_forbidden: 'You don’t have access to this business. Nothing was changed.' }[err.message];
+      say('a', m || 'Sorry, that didn’t work. Nothing was changed. Please ask again.', { tech: `Error: ${err.message}` });
+    }
     loadApprovals(); loadAudit(); loadOverview(); loadBrief(); loadDiscounts();
   }
   $('#ask').onsubmit = (e) => { e.preventDefault(); const q = $('#q').value; $('#q').value = ''; ask(q); };
