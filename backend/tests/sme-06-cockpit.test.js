@@ -56,6 +56,11 @@ test('cockpit after the planner: the low point it shows matches the planner\'s o
   assert.strictEqual(c.runway.lowest_unmitigated.low, sim.lowest_before.low);
   assert.strictEqual(c.runway.plan.lowest_after.low, sim.lowest_after.low);
   assert.ok(c.runway.plan.lowest_after.low > c.runway.lowest_unmitigated.low);
+  // v2 chart path: its minima are exactly the headline low points, and the agent's tool observation carries no path.
+  assert.ok(Array.isArray(c.runway.path) && c.runway.path.length >= 45, 'day-by-day path for the chart');
+  assert.strictEqual(Math.min(...c.runway.path.map((d) => d.before)), c.runway.lowest_unmitigated.low);
+  assert.strictEqual(Math.min(...c.runway.path.map((d) => d.after)), c.runway.plan.lowest_after.low);
+  assert.strictEqual(sim.path, undefined, 'tool observation unchanged');
   assert.strictEqual(c.lanes.waiting_for_owner.length, actions.list(A).filter((a) => a.status === 'pending_approval').length);
 });
 

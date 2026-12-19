@@ -37,7 +37,7 @@ When `SME_LLM_API_KEY` (or `ZENMUX_API_KEY`) is set, `POST /api/sme/:tid/copilot
 
 ```
 system: tools + rules  →  model: {"tool": "...", "args": {...}}  →  server runs the tool  →  TOOL_RESULT
-        …up to 6 steps…  →  model: {"final": "..."}  →  grounding check  →  reply
+        …up to 6 steps…  →  model: {"plain": "...", "details": "..."}  →  grounding check (both fields)  →  reply
 ```
 
 | Guardrail | Enforced where |
@@ -49,9 +49,10 @@ system: tools + rules  →  model: {"tool": "...", "args": {...}}  →  server r
 | EXECUTE tools only **queue** an action; approval is a separate owner-only API with amount re-type and a one-time code | `actions.propose()` / `decide()` |
 | Tool results are PII-redacted and truncated before they go back to the model; invoice notes are withheld | `redactPII`, `receivables()` |
 | **Grounding check:** every number of 1,000 or more in the final answer must match (within 1%) some number in a tool result or the user's message, or the answer is discarded (smaller amounts, percentages, dates and names are not checked) | `groundingCheck()` |
+| **Plain-English answer:** the prompt asks for a short everyday `plain` summary (shown first in the v2 drawer) and a separate technical `details` field (behind "Show details"). Both fields pass the same grounding check; one invented number in either rejects the whole answer. Older `{"final": "..."}` answers are still accepted | `SYSTEM`, `runLLM()` |
 | Any failure (timeout, bad JSON, step budget, ungrounded number) falls back to the deterministic path, logged as `agent.llm_fallback` with the reason | `copilot.respond()` |
 
-Without a key, the deterministic planner and intent router answer everything, so the demo needs no secrets. **Tool-calling has been tested only with a scripted mock model, never against a live LLM.** The guardrails are tested with that scripted fake model in `sme-04-agent.test.js`: grounded answer accepted, invented ₹98,76,543 rejected, `add_beneficiary` refused, injection blocked with **zero** model calls, API failure falls back.
+Without a key, the deterministic planner and intent router answer everything, so the demo needs no secrets. **Tool-calling has been tested only with a scripted mock model, never against a live LLM.** The guardrails are tested with that scripted fake model in `sme-04-agent.test.js` and `sme-11-chat-plain.test.js`: grounded answer accepted, invented ₹98,76,543 rejected, `add_beneficiary` refused, injection blocked with **zero** model calls, API failure falls back.
 
 ## 3. Autopilot (`backend/sme/autopilot.js`)
 

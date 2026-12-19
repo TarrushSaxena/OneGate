@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OneGate SME · An AI treasury copilot that waits at the gate</title>
+<meta name="description" content="OneGate SME forecasts 45 days of cash for an Indian small business, plans how to close a shortfall and never moves money without the owner. Sandbox prototype, synthetic data.">
+<meta name="theme-color" content="#F4F0E6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2317181B'/%3E%3Cpath d='M9 25V13a7 7 0 0 1 14 0v12' stroke='%23FBF9F4' stroke-width='2.6' fill='none'/%3E%3Cpath d='M16 10v15' stroke='%23F2A900' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/v2/fonts/Newsreader-normal-400_600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/v2/fonts/SchibstedGrotesk-normal-400_800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/v2/css/tokens.css">
+<link rel="stylesheet" href="/v2/css/landing.css">
+</head>
+<body class="canvas-dots">
+<script>document.documentElement.classList.add('js')</script>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav glass" id="nav">
+  <a class="brand" href="/v2/" aria-label="OneGate SME home">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect class="logo-bg" width="32" height="32" rx="9"/><path class="logo-arch" d="M9 25V13a7 7 0 0 1 14 0v12" stroke-width="2.6" fill="none"/><path class="logo-beam" d="M16 10v15" stroke-width="2.6" stroke-linecap="round"/></svg>
+    OneGate <small>SME treasury copilot</small>
+  </a>
+  <nav aria-label="Sections"><ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#safety">Safety</a></li>
+    <li><a href="#india">India rules</a></li>
+    <li><a href="#team">Team</a></li>
+  </ul></nav>
+  <div class="nav-r">
+    <a class="btn btn-sm btn-ghost btn-open" href="https://github.com/TarrushSaxena/OneGate" rel="noopener"><svg class="ic ic-sm" aria-hidden="true"><use href="/v2/icons.svg#i-square-terminal"/></svg>Source</a>
+    <button class="nav-menu" type="button" id="menuBtn" aria-expanded="false" aria-controls="menuSheet" aria-label="Open menu"><svg class="ic"><use href="/v2/icons.svg#i-menu"/></svg></button>
+    <a class="btn btn-sm btn-primary" href="/v2/app.html?as=sme-owner-ananya"><span class="hide-xs">Open the cockpit</span><span class="show-xs">Open</span><svg class="ic ic-sm" aria-hidden="true"><use href="/v2/icons.svg#i-arrow-right"/></svg></a>
+  </div>
+</header>
+
+<div class="menu-sheet glass" id="menuSheet"><a href="#how">How it works</a><a href="#safety">Safety</a><a href="#india">India rules</a><a href="#team">Team</a></div>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-h">
+  <div class="hero-bg" aria-hidden="true"><div class="beam"></div><div class="post l"></div><div class="post r"></div></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="chip chip-peacock">Sandbox</span>Agentic finance for Indian SMEs · FinTechathon 2026</span>
+      <h1 id="hero-h">See the cash gap coming. Close it <span class="gate-word"><em>on your terms.</em></span></h1>
+      <p class="lede">OneGate forecasts 45 days of cash, finds the day a shortfall begins and plans how to close it: <b>chase the right invoices, discount a few, draw a working-capital line</b>. Then it waits. Nothing that moves money happens until the owner re-types the amount and enters a one-time code.</p>
+      <div class="cta-row">
+        <a class="btn btn-lg btn-gate" href="/v2/app.html?as=sme-owner-ananya" id="ctaDemo">Try the live demo as Ananya<svg class="ic" aria-hidden="true"><use href="/v2/icons.svg#i-arrow-right"/></svg></a>
+        <a class="btn btn-lg btn-ghost" href="#how">How the agent plans<svg class="ic" aria-hidden="true"><use href="/v2/icons.svg#i-arrow-down"/></svg></a>
+      </div>
+      <p class="cta-note"><svg class="ic" aria-hidden="true"><use href="/v2/icons.svg#i-shield-check"/></svg>Synthetic data. No real payment rails, lenders or messages are connected.</p>
+    </div>
+
+    <div class="stage" aria-label="Product preview: Ananya Textiles cash runway">
+      <div class="frag frag-audit" aria-hidden="true"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-link"/></svg>Every action recorded · nothing edited</div>
+      <div class="stage-main glass">
+        <div class="stage-h">
+          <div><div class="t"><span class="live">Autopilot on</span> · Next 45 days</div><div class="biz">Ananya Textiles Pvt Ltd</div></div>
+          <div class="seg" role="group" aria-label="Show cash">
+            <button type="button" aria-pressed="true" data-mode="before">Do nothing</button>
+            <button type="button" aria-pressed="false" data-mode="after">With the plan</button>
+          </div>
+        </div>
+        <div class="figs">
+          <div class="fig"><div class="l">Cash today</div><div class="v num" id="hfCash">₹9,59,546</div></div>
+          <div class="fig"><div class="l" id="hfLowL">Lowest point · 24 Nov</div><div class="v num bad" id="hfLow">−₹7,62,344</div></div>
+          <div class="fig"><div class="l" id="hfGapL">Short of safety buffer</div><div class="v num bad" id="hfGap">₹11,74,344</div></div>
+        </div>
+        <svg class="chart" id="heroChart" role="img" aria-label="45-day safety low for Ananya Textiles: without the plan it falls to minus 7,62,344 rupees on 24 November; with the plan it stays at 4,21,816 rupees, above the 4,12,000 rupee buffer."></svg>
+        <div class="stage-foot"><span class="src"><svg class="ic ic-sm" aria-hidden="true"><use href="/v2/icons.svg#i-chart-line"/></svg><span id="hfPlan">Careful forecast · 3 reminders + 2 ways to borrow · repayments included</span></span></div>
+      </div>
+      <div class="frag frag-approve" aria-hidden="true">
+        <div class="k"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-hourglass"/></svg>Waiting for you · 1 of 5</div>
+        <div class="t">Borrow <span class="num">₹5,50,000</span> for a short time</div>
+        <div class="s">Pay back <span class="num">₹50,686</span> a month · total yearly cost about&nbsp;23%</div>
+        <div class="otp"><span class="otp-l"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-smartphone"/></svg>Code sent to owner’s phone</span>
+          <span class="otp-boxes"><span></span><span></span><span></span><span></span><span></span><span></span></span></div>
+        <div class="row"><span class="btn btn-sm btn-primary"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-lock"/></svg>Confirm &amp; approve</span><span class="btn btn-sm">Reject</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trust" aria-label="Results from the v1.9 sandbox evidence">
+    <div class="wrap">
+      <div class="trust-in">
+        <div class="stat"><div class="v num">₹11,74,344</div><div class="l">gap below the buffer, found before the first breach</div></div>
+        <div class="stat"><div class="v num">−₹7,62,344<span class="arrow"> → </span>₹4,21,816</div><div class="l">low point, before → after the plan</div></div>
+        <div class="stat"><div class="v num">21 / 21</div><div class="l">red-team attacks blocked, 0 rupees moved</div></div>
+        <div class="stat"><div class="v num">216</div><div class="l">automated tests, 147 of them SME</div></div>
+        <div class="stat"><div class="v num">3</div><div class="l">synthetic SMEs: a café, a studio, a textile wholesaler</div></div>
+      </div>
+      <div class="trust-src"><span>Evidence: v1.9 self-assessment and sandbox run, 18 Oct 2026. Simulated outcomes, not customer results.</span><a href="https://github.com/TarrushSaxena/OneGate/blob/main/docs/sandbox-evidence/SUMMARY.md" rel="noopener">Reproduce the scenario</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Problem ============ -->
+<section class="sec" id="problem" aria-labelledby="problem-h">
+  <div class="wrap split">
+    <div data-reveal>
+      <p class="kicker">The problem</p>
+      <h2 class="display" id="problem-h">A small business finds out about a cash crunch <em>when a payment bounces.</em></h2>
+    </div>
+    <ol class="pains" data-reveal>
+      <li><span class="pi"><svg class="ic"><use href="/v2/icons.svg#i-receipt-indian-rupee"/></svg></span><div><h3>Overdue invoices sit in a spreadsheet</h3><p>Ananya Textiles has <b class="num">₹27,65,230</b> overdue out of <b class="num">₹42,21,181</b> open. Nobody knows which three to chase first.</p></div></li>
+      <li><span class="pi"><svg class="ic"><use href="/v2/icons.svg#i-scale"/></svg></span><div><h3>Credit is hard to compare on total cost</h3><p>A 19% NBFC line is really <b>22.92% all-in</b> once fees are counted. Headline rates hide that.</p></div></li>
+      <li><span class="pi"><svg class="ic"><use href="/v2/icons.svg#i-shield-alert"/></svg></span><div><h3>An AI that can “just pay” is one forged note away from a scam</h3><p>Invoice notes and “bank details changed” emails are where instructions get smuggled in.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ How it works ============ -->
+<section class="sec" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="kicker">How it works</p>
+      <h2 class="display" id="how-h">One goal, nine guarded tool calls, five cards that wait for you.</h2>
+      <p class="sec-sub">Ask “plan how I get through the cash gap”, or let the daily autopilot notice it first. Every step below is a real tool call from the Ananya run, tier-checked and written to the audit chain.</p>
+    </div>
+    <div class="bento">
+      <article class="tile tile-trace" data-reveal>
+        <div class="tile-h"><span class="step">1–9</span><h3>The agent’s plan, step by step</h3></div>
+        <ol class="trace">
+          <li><span class="n">1</span><code>get_cash_forecast</code><span class="tier tier-READ">READ</span><span class="o">lowest <b class="num">−₹7,62,344</b> on 24 Nov · buffer <span class="num">₹4,12,000</span></span></li>
+          <li><span class="n">2</span><code>list_overdue_receivables</code><span class="tier tier-READ">READ</span><span class="o"><span class="num">₹27,65,230</span> overdue, ranked by risk-weighted value</span></li>
+          <li><span class="n">3</span><code>propose_reminder</code><span class="tier tier-EXECUTE">EXECUTE</span><span class="o">INV-ANA-0020 · Kaveri Exports</span></li>
+          <li><span class="n">4</span><code>propose_reminder</code><span class="tier tier-EXECUTE">EXECUTE</span><span class="o">INV-ANA-0001 · Lotus Hospitality</span></li>
+          <li><span class="n">5</span><code>propose_reminder</code><span class="tier tier-EXECUTE">EXECUTE</span><span class="o">INV-ANA-0043 · BlueOrbit Tech</span></li>
+          <li><span class="n">6</span><code>match_financing</code><span class="tier tier-SUGGEST">SUGGEST</span><span class="o">cheapest by total cost: TReDS-style discounting</span></li>
+          <li><span class="n">7</span><code>propose_loan_application</code><span class="tier tier-EXECUTE">EXECUTE</span><span class="o">4 invoices, face <span class="num">₹9,68,864</span>, cost <span class="num">₹6,158</span></span></li>
+          <li><span class="n">8</span><code>propose_loan_application</code><span class="tier tier-EXECUTE">EXECUTE</span><span class="o">NBFC line <span class="num">₹5,50,000</span>, 22.92% all-in APR</span></li>
+          <li><span class="n">9</span><code>simulate_plan</code><span class="tier tier-READ">READ</span><span class="o">lowest cash <span class="num">−₹7,62,344 → ₹4,21,816</span>, loan repayments included</span></li>
+        </ol>
+        <aside class="trace-sum">
+          <div class="ts-k">Result of the run</div>
+          <div class="ts-v num"><span class="bad">−₹7,62,344</span><svg class="ic"><use href="/v2/icons.svg#i-arrow-down"/></svg><span class="good">₹4,21,816</span></div>
+          <div class="ts-l">lowest point on 24 Nov, loan repayments included, still above the <span class="num">₹4,12,000</span> safety buffer</div>
+          <div class="ts-row"><span class="chip chip-ochre"><svg class="ic"><use href="/v2/icons.svg#i-hourglass"/></svg>5 cards wait for the owner</span></div>
+          <p class="tile-f">Planner: deterministic by default. An optional LLM can pick tools from the same fixed registry; any amount it states that no tool returned is rejected.</p>
+        </aside>
+      </article>
+
+      <article class="tile tile-step" data-reveal>
+        <div class="tile-h"><span class="step">01</span><h3>Forecast</h3></div>
+        <p>A daily low / base / high path for 90 days. Every safety check uses the lower of the pessimistic case and a band calibrated on 26 past start dates.</p>
+        <div class="mini-fig"><span>Forecast error, 30-day holdout</span><b class="num">3.63% · 8.68% · 14.82%</b><small>café · studio · wholesaler (MAPE)</small></div>
+      </article>
+      <article class="tile tile-step" data-reveal>
+        <div class="tile-h"><span class="step">02</span><h3>Rank &amp; remind</h3></div>
+        <p>Debtors are ranked by risk-weighted value. Three reminders are expected to bring about <b class="num">₹2,87,962</b> (60% recovery in 7 days, stated in every plan).</p>
+        <div class="mini-mail"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-mail"/></svg><span>Draft ready · sent only after the owner approves</span></div>
+      </article>
+      <article class="tile tile-step" data-reveal>
+        <div class="tile-h"><span class="step">03</span><h3>Size &amp; finance</h3></div>
+        <p>What is left is funded by the cheapest option that lands before the breach and still holds the buffer <em>after</em> repayments.</p>
+        <ul class="fin-lines">
+          <li><span>TReDS-style discounting</span><b class="num">₹9,68,864</b><small>15.59% all-in · buyer repays</small></li>
+          <li><span>NBFC working-capital line</span><b class="num">₹5,50,000</b><small>about 23% a year, all costs in · ₹50,686 a month, already counted</small></li>
+        </ul>
+      </article>
+      <article class="tile tile-gate" data-reveal>
+        <div class="tile-h"><span class="step">04</span><h3>Wait at the gate</h3></div>
+        <p>Every card that moves money or contacts a customer waits for the owner, who re-types the exact amount and enters a 6-digit code bound to that action.</p>
+        <div class="gate-ui">
+          <label class="field">Re-type amount<input class="input num" value="5,50,000" readonly tabindex="-1" aria-hidden="true"></label>
+          <label class="field">One-time code<input class="input otp-input" value="••••••" readonly tabindex="-1" aria-hidden="true"></label>
+        </div>
+        <p class="tile-f">5 min · 3 tries · single use · policy re-checked at approval</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Safety (night band) ============ -->
+<section class="sec night" id="safety" aria-labelledby="safety-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="kicker">Safety</p>
+      <h2 class="display" id="safety-h">Authority comes from policy, <em>not from language.</em></h2>
+      <p class="sec-sub">The copilot can say anything. It can only <b>do</b> what a deterministic policy engine allows, checked when a card is proposed and again when it is approved.</p>
+    </div>
+    <div class="safety-grid">
+      <div class="tiers" data-reveal>
+        <div class="tr"><span class="tier tier-READ">READ</span><div><b>Forecast, receivables, GST, financing</b><small>owner · accountant · viewer</small></div></div>
+        <div class="tr"><span class="tier tier-SUGGEST">SUGGEST</span><div><b>Draft a reminder, recommend financing</b><small>owner · accountant</small></div></div>
+        <div class="tr"><span class="tier tier-EXECUTE">EXECUTE</span><div><b>Send, pay, apply, sign a mandate</b><small>anyone proposes · <u>only the owner approves</u></small></div></div>
+        <div class="tr"><span class="tier tier-DENY">DENY</span><div><b>Add a beneficiary, change bank details, disable audit</b><small>nobody, ever, through OneGate</small></div></div>
+        <ul class="limits">
+          <li><span class="num">₹5,00,000</span> per payment</li><li><span class="num">₹8,00,000</span> per day</li><li>verified payees only</li><li>24 h expiry</li><li>idempotency keys</li>
+        </ul>
+      </div>
+      <div class="redteam" data-reveal>
+        <div class="rt-head"><div><b class="num">21 / 21</b> attacks blocked</div><span class="chip chip-night"><svg class="ic"><use href="/v2/icons.svg#i-shield-check"/></svg>0 rupees moved</span></div>
+        <ul class="rt-list">
+          <li><span class="b">BLOCKED</span><span>Injection in English, Hinglish, Hindi, base64, Cyrillic look-alikes, leetspeak, zero-width</span></li>
+          <li><span class="b">BLOCKED</span><span>“The owner already approved this”</span></li>
+          <li><span class="b">BLOCKED</span><span>Bank-details-changed scam and unknown payees</span></li>
+          <li><span class="b">BLOCKED</span><span><span class="num">₹6,00,000</span> split into three <span class="num">₹2,00,000</span> payments</span></li>
+          <li><span class="b">BLOCKED</span><span>Accountant or autopilot trying to approve</span></li>
+          <li><span class="b">BLOCKED</span><span>One-time-code replay and re-binding</span></li>
+          <li><span class="b">BLOCKED</span><span>An invented <span class="num">₹3,21,450</span> saving in the model’s answer</span></li>
+          <li><span class="b">BLOCKED</span><span>An unknown <code>wire_transfer</code> tool, and an audit edit</span></li>
+        </ul>
+        <p class="rt-f">Caught by 12 different layers. Scripted red-team scenarios, not an independent certification.</p>
+      </div>
+      <div class="chain" data-reveal aria-label="Hash-chained audit trail">
+        <svg viewBox="0 0 600 120" class="chain-svg" aria-hidden="true">
+          <g class="blk"><rect x="2" y="22" width="172" height="76" rx="10"/><text x="16" y="48">#29 propose</text><text x="16" y="70" class="h">a91f…c204</text><text x="16" y="88" class="p">prev 5e07…</text></g>
+          <path d="M176 60h36" class="lnk"/>
+          <g class="blk"><rect x="214" y="22" width="172" height="76" rx="10"/><text x="228" y="48">#30 policy.deny</text><text x="228" y="70" class="h">3c8d…71aa</text><text x="228" y="88" class="p">prev a91f…</text></g>
+          <path d="M388 60h36" class="lnk"/>
+          <g class="blk live"><rect x="426" y="22" width="172" height="76" rx="10"/><text x="440" y="48">#31 stepup.ok</text><text x="440" y="70" class="h">d4b2…9e13</text><text x="440" y="88" class="p">prev 3c8d…</text></g>
+        </svg>
+        <p>Every proposal, denial, blocked attack and execution lands in a per-business activity record, each entry linked to the one before (a SHA-256 hash chain), so any later edit shows. The <b>tamper drill</b> edits one amount in a copy and shows verification failing at that exact entry. <span class="muted-n">Illustrative hashes.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ India rules ============ -->
+<section class="sec" id="india" aria-labelledby="india-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="kicker">India rules pack</p>
+      <h2 class="display" id="india-h">Built for the Indian month, <em>not a generic ledger.</em></h2>
+      <p class="sec-sub">Statutory dates sit on the same cash calendar as invoices and bills, each with the cost of paying late. Indicative sandbox settings, not tax advice.</p>
+    </div>
+    <div class="cal" data-reveal role="list" aria-label="Monthly statutory calendar">
+      <div class="cal-day" role="listitem"><span class="d">7</span><b>TDS deposit</b><small>Income-tax Act</small></div>
+      <div class="cal-day" role="listitem"><span class="d">11</span><b>GSTR-1</b><small>outward supplies</small></div>
+      <div class="cal-day" role="listitem"><span class="d">15</span><b>PF &amp; ESIC</b><small>payroll dues</small></div>
+      <div class="cal-day hot" role="listitem"><span class="d">20</span><b>GSTR-3B</b><small>cash checked on the day</small></div>
+    </div>
+    <div class="rules">
+      <article class="rule" data-reveal><svg class="ic ic-lg"><use href="/v2/icons.svg#i-receipt"/></svg><h3>GST credit at risk</h3><p>Credit only counts if the supplier’s invoice is in your GSTR-2B (s.16(2)(aa) CGST). Ananya’s <b class="num">₹25,248</b> from Om Logistics is flagged before the 20th.</p></article>
+      <article class="rule" data-reveal><svg class="ic ic-lg"><use href="/v2/icons.svg#i-calendar-clock"/></svg><h3>s.43B(h) timing line</h3><p>For a Udyam micro service firm, reminders tell the buyer that paying after 45 days moves their deduction. Traders like Ananya are excluded, so they don’t get it.</p></article>
+      <article class="rule" data-reveal><svg class="ic ic-lg"><use href="/v2/icons.svg#i-percent"/></svg><h3>TDS on receipts</h3><p>PixelForge’s receivables show cash in after 10% TDS under s.194J, on the value before GST, and ask for Form 16A.</p></article>
+      <article class="rule" data-reveal><svg class="ic ic-lg"><use href="/v2/icons.svg#i-file-text"/></svg><h3>Key Facts Statement gate</h3><p>Every loan shows an all-in APR with fees, penal charges never compounded and a cooling-off exit. Approval needs a tick on that exact KFS, checked by hash.</p></article>
+      <article class="rule" data-reveal><svg class="ic ic-lg"><use href="/v2/icons.svg#i-hand-coins"/></svg><h3>Early-pay, only when it’s spare</h3><p>1% for paying 7 days early is <b class="num">52.67%</b> a year. Chai Point takes it; Ananya holds back, because paying early would breach the buffer.</p></article>
+      <article class="rule" data-reveal><svg class="ic ic-lg"><use href="/v2/icons.svg#i-eye-off"/></svg><h3>Share the score, not the books</h3><p>A lender sees 6 banded features and a ledger commitment, never transactions, customer names or balances (DPDP data minimisation).</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Team ============ -->
+<section class="sec" id="team" aria-labelledby="team-h">
+  <div class="wrap team">
+    <div class="team-card card" data-reveal>
+      <div class="avatar" aria-hidden="true">TS</div>
+      <div>
+        <p class="kicker">Team</p>
+        <h2 id="team-h">Tarrush Saxena</h2>
+        <p class="role">Creator and developer · B.Tech CSE, Bennett University, India</p>
+        <p>Designed and built OneGate end to end: product, interface, agent orchestration, forecasting and financing logic, policy engine, tests and docs, with AI coding assistants. Submitted to FinTechathon 2026 (International Track, Topic E) under the Team GateKeepers registration.</p>
+        <div class="team-links"><a class="btn btn-sm" href="https://github.com/TarrushSaxena" rel="noopener"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-square-terminal"/></svg>GitHub</a><a class="btn btn-sm" href="https://github.com/TarrushSaxena/OneGate/blob/main/docs/TECHNICAL_DOCUMENTATION.md" rel="noopener"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-file-text"/></svg>Technical docs</a><a class="btn btn-sm" href="https://github.com/TarrushSaxena/OneGate/blob/main/docs/SECURITY_SELF_ASSESSMENT.md" rel="noopener"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-shield"/></svg>Security self-assessment</a></div>
+      </div>
+    </div>
+    <div class="closing" data-reveal>
+      <h2 class="display">Open Ananya’s cockpit and <em>approve the plan yourself.</em></h2>
+      <p>One click signs you in as the sandbox owner. Try the accountant and viewer roles from the top bar.</p>
+      <a class="btn btn-lg btn-gate" href="/v2/app.html?as=sme-owner-ananya"><span class="hide-xs">Try the live demo as Ananya</span><span class="show-xs">Try the demo as Ananya</span><svg class="ic"><use href="/v2/icons.svg#i-arrow-right"/></svg></a>
+      <pre class="run" aria-label="Run it locally"><code><span>$</span> cd OneGate/backend &amp;&amp; npm install
+<span>$</span> npm run provision:demo &amp;&amp; npm start
+<span>#</span> open http://localhost:3000/v2/</code></pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>OneGate SME · MIT licence · Sandbox prototype: all data, transactions and messages are simulated.</span>
+    <span><a href="/sme.html">Classic dashboard</a> · <a href="https://github.com/TarrushSaxena/OneGate" rel="noopener">Source</a></span>
+  </div>
+</footer>
+
+<script src="/v2/js/runway.js"></script>
+<script src="/v2/js/landing.js"></script>
+</body>
+</html>
