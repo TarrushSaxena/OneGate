@@ -2,224 +2,294 @@
 
 # OneGate SME
 
-### Agentic finance. Deterministic authority.
+**A cash-flow assistant for small Indian businesses. It spots a cash shortfall weeks ahead, plans how to cover it, and moves no money until the owner says yes.**
 
-An AI-powered treasury copilot that forecasts cash-flow gaps, plans financial actions and executes simulated transactions only within owner-authorized limits.
-
-**FinTechathon 2026 · International Track · Topic E: SME Finance Copilot**  
-**Designed and developed by Tarrush Saxena · Bennett University, India**
-
-Submitted under Team GateKeepers for FinTechathon 2026.
+FinTechathon 2026 · International Track · Topic E: SME Finance Copilot<br>
+Designed and developed by Tarrush Saxena · Bennett University, India · submitted under Team GateKeepers
 
 [![Node.js](https://img.shields.io/badge/Node.js-20.11%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-Backend-000000?logo=express&logoColor=white)](backend/)
 [![License](https://img.shields.io/badge/License-MIT-2563eb)](LICENSE)
 [![Sandbox](https://img.shields.io/badge/Data-Synthetic%20only-64748b)](docs/sandbox-evidence/SUMMARY.md)
 
-**[Watch the demo (4:34)](https://drive.google.com/file/d/1k9TLX-zRLWj-EsbKLIG_YcX9Gne9lPMM/view?usp=drivesdk)** · **[Run locally](#run-it-in-two-minutes)** · **[Architecture](#architecture)** · **[Technical documentation](docs/TECHNICAL_DOCUMENTATION.md)**
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Safety](#safety-and-security) · [Tests](#tests) · [Demo video (4:34)](https://drive.google.com/file/d/1k9TLX-zRLWj-EsbKLIG_YcX9Gne9lPMM/view?usp=drivesdk) · [Technical documentation](docs/TECHNICAL_DOCUMENTATION.md)
 
-<img src="docs/screenshots/sme-cockpit.jpg" alt="OneGate treasury cockpit with cash runway, proposed actions, owner approvals and security guardrails" width="900">
+<img src="docs/redesign/screenshots/landing-1440.png" alt="OneGate landing page: headline 'See the cash gap coming. Close it on your terms.' next to a live 45-day cash chart for Ananya Textiles and a loan approval card waiting for a one-time code" width="900">
 
 </div>
 
-> **Sandbox prototype:** all financial data, transactions and third-party communications are simulated. No real payment rails, lenders or messaging gateways are connected. The recorded demo shows v1.8; the final v1.9 results below supersede its forecast figures.
-
-## At a glance
-
-OneGate addresses a difficult engineering question: **how can an AI agent help run a business without giving the model unrestricted financial authority?** It separates planning from permission, so an agent can propose a recovery strategy while deterministic code controls every consequential action.
-
-| **49 suites** | **216 tests** | **21/21 attacks blocked** | **3 synthetic SMEs** |
-| :---: | :---: | :---: | :---: |
-| Reported acceptance test suites | Reported tests, including 147 SME tests | Scripted red-team scenarios | Distinct cash-flow profiles |
-
-*Evidence: v1.9 self-assessment and sandbox run, 18 October 2026; historical results, not a live CI status or independent security certification. [Security evidence](docs/SECURITY_SELF_ASSESSMENT.md) · [Execution logs](docs/sandbox-evidence/SUMMARY.md).*
-
-## A financial recovery plan, end to end
-
-In the documented Ananya Textiles scenario, the agent identifies a cash shortfall, ranks receivables, proposes reminders and selects financing based on cost and repayment timing. It then simulates the combined plan before asking the owner to approve actions.
-
-| Forecast low point without plan | Forecast low point with plan | Required safety buffer |
-| :---: | :---: | :---: |
-| **−₹7,62,344** | **₹4,21,816** | **₹4,12,000** |
-
-The nine-step plan generates five approval cards. These are simulated forecast outcomes, not realized customer savings or investment returns. Repayments inside the 45-day horizon are included. [Reproduce the scenario](docs/sandbox-evidence/SUMMARY.md).
-
-## Engineering highlights
-
-| Design decision | Why it matters |
-|---|---|
-| Deterministic policy engine and fixed tool registry | Model output cannot grant permissions or approve its own actions. |
-| Owner approval and action-bound one-time codes | Sensitive operations require explicit authorization; bounded mandates support controlled autonomy. |
-| Repayment-aware scenario simulation | Financing is evaluated against future obligations, not just the immediate cash injection. |
-| Tenant isolation and verified beneficiaries | Actions are scoped to the caller's business and permitted recipients. |
-| Tamper-evident SHA-256 audit chain | Decisions can be inspected and alteration can be detected in the sandbox. |
-| Optional LLM with numeric grounding and fallback | Unrecognized tools or unsupported amounts trigger the deterministic planner; live-LLM evaluation remains outstanding. |
-
-<img src="docs/architecture.svg" alt="OneGate layered architecture showing tenant scope, planner, tool registry, policy enforcement, approval and sandbox execution" width="900">
-
-## See the system in action
-
-| Treasury cockpit and bounded autonomy | Adversarial testing |
-| :---: | :---: |
-| <img src="docs/screenshots/sme-autopilot-mandate.jpg" alt="Autopilot and owner-signed mandate dashboard" width="420"> | <img src="docs/screenshots/sme-redteam.jpg" alt="Red-team dashboard showing scripted attack outcomes" width="420"> |
-| Review proposals, mandates and audit history. | Inspect blocked attacks and run the audit tamper drill. |
-
-## Creator & engineering ownership — Tarrush Saxena
-
-**Independent developer · End-to-end product engineering.** I designed and implemented OneGate, from the product concept and user interface to the agent orchestration, forecasting and financing logic, backend APIs, policy enforcement, sandbox execution, testing and documentation. Development used AI coding assistants. Team GateKeepers was the competition registration identity; registration roles should not be interpreted as software development contributions.
-
-[GitHub profile](https://github.com/TarrushSaxena)
-
-## Explore the technical evidence
-
-| Resource | Contents |
-|---|---|
-| [Submission index](docs/submission/SUBMISSION.md) | Competition deliverables and submission materials |
-| [Technical documentation](docs/TECHNICAL_DOCUMENTATION.md) | System design, financial methodology and evaluation |
-| [Agentic copilot](docs/AGENTIC_COPILOT.md) | Planning, tool use, fallback, autopilot and mandates |
-| [Security self-assessment](docs/SECURITY_SELF_ASSESSMENT.md) | Threat model, controls, tests and limitations |
-| [Sandbox execution evidence](docs/sandbox-evidence/SUMMARY.md) | Recorded scenario outcomes and audit logs |
-| [Deck and PDFs](https://drive.google.com/drive/folders/1sksHP-oYGp0sC7nAqAZzvl535y9GnbHF) | Original competition materials |
-
-**Detailed implementation reference**
-
-The following sections retain the original technical walkthrough, API reference, setup instructions, evaluation caveats and competition history.
-
----
+> **Sandbox prototype.** All businesses, bank balances, invoices, lenders and messages are synthetic. No real payment rail, lender or messaging gateway is connected, and no real money moves.
 
 ## The problem
 
-A small business owner in India finds out about a cash crunch when a payment bounces. Overdue invoices sit in a spreadsheet, credit options are hard to compare on total cost, and any AI that can "just pay the supplier" is one forged invoice note away from paying a scammer.
+Most small businesses in India find out they are short of cash when a payment bounces. Late customer payments sit in a spreadsheet. Loans are hard to compare on what they really cost. GST is due on the 20th whether customers have paid or not. And an AI assistant that can "just pay the supplier" is one forged invoice note away from paying a scammer.
 
-## AI as a financial participant, in 30 seconds
+## What OneGate does
 
-Ask *"plan how I get through the cash gap"* (or let the daily autopilot notice it first). The agent:
+OneGate reads the business's bank history, unpaid invoices and bills, and forecasts cash day by day for the next 90 days. When it sees the balance dropping below the safety buffer the owner has set, it builds a plan: which customers to chase first, whether to sell a few unpaid invoices early, and which loan is cheapest once fees and repayments are counted. It checks that the whole plan actually keeps cash above the buffer, then puts each step in front of the owner as a card that says, in plain English, what happens to their money if they say yes or no.
 
-1. **forecasts** cash and finds the gap: Ananya Textiles dips **₹11,74,344** below its buffer by 24 Nov 2026
-2. **ranks** debtors by risk-weighted value and **queues reminders** for the three that close most of the gap
-3. **sizes what's left** and **chooses financing** that lands before the breach and still holds the buffer **once repayments are counted**: TReDS-style discounting (sandbox) of 4 not-yet-due invoices worth ₹9,68,864 (cost ₹6,158; 9.4% rate, 15.59% all-in APR; the buyers repay the financier on the due dates) plus a ₹5,50,000 NBFC working-capital line (19% rate, 22.92% all-in APR; its first instalment of ₹50,686 falls inside the window and is netted)
-4. **queues both applications**, sharing only banded features with the lender, never the ledger
-5. **re-simulates** the forecast with the plan applied and every repayment netted: the low point moves from **-₹7,62,344 to ₹4,21,816**, above the ₹4,12,000 buffer
+Nothing that moves money happens on its own. The owner re-types the exact amount and enters a one-time code sent to their phone. The rules that decide what the assistant may do live in code, not in the AI model.
 
-Every step is a guarded tool call you can see on screen and in the audit chain. Steps that move money or contact customers wait for the owner, who approves with the exact amount and a one-time code. For small recurring bills the owner can sign a **spending mandate**, and the autopilot pays them on its own, but never when that would push forecast cash below the buffer. Details: [`docs/AGENTIC_COPILOT.md`](docs/AGENTIC_COPILOT.md).
+In the sandbox business **Ananya Textiles**, cash falls below the ₹4,12,000 safety buffer from 21 Oct and reaches **−₹7,62,344** on 24 Nov if customers pay late. The assistant's plan (3 payment reminders, 4 invoices sold early and a ₹5,50,000 short-term loan) lifts the lowest point to **₹4,21,816**, above the buffer even after loan repayments. That is 9 tool steps and 5 approval cards. These are simulated forecast outcomes on synthetic data, not real savings.
 
-| Agentic capability | How it works |
-|---|---|
-| 🧭 **Multi-step planning** | Goal → 9 chained tool calls → one plan with approval cards and a before/after simulation that nets repayments |
-| 🤖 **LLM tool-calling (optional; tested only with a scripted mock model, not yet run against a live LLM)** | Any OpenAI-compatible model picks the next tool from a fixed registry. A **grounding check** rejects an answer if any number of 1,000 or more in it matches no number in a tool result, and the deterministic planner answers instead |
-| ⏰ **Autopilot** | Runs daily without being asked: re-forecasts, pays mandated bills, escalates the rest, plans gaps, writes a morning brief. Owner can pause it instantly |
-| ✍️ **Spending mandates** | Bounded autonomy: one verified payee, ≤ ₹2,00,000 per payment, ≤ ₹5,00,000 a month, ≤ 90 days, revocable, signed with a one-time code |
-| 🔐 **Step-up codes** | Payments, loan applications and mandates need a 6-digit code bound to that action and amount (5 min, 3 tries, single use) |
-| 🫥 **Share the score, not the books** | A lender sees 6 banded features and a SHA-256 ledger commitment, never transactions, customer names or balances |
-| 💹 **Dynamic discounting** | Finds supplier early-pay discounts, annualises them (1% for 7 days early = **52.67% a year**), and takes one only if it beats the cost of money **and** keeps cash above the buffer |
-| 🧾 **GST-aware planning** | Puts every GSTR-3B on the cash calendar, flags input tax credit at risk from suppliers who haven't filed GSTR-1, and checks the money is there on the 20th |
-| ❓ **"Why not?" cards** | Every refusal says which rule fired, the limit, the actual number and what the owner can do, in the dashboard, the chat, the brief and the API |
+## Screenshots
 
-<img src="docs/screenshots/sme-autopilot-mandate.jpg" alt="Chai Point Cafe: financing match, what a lender sees (banded features only), a signed spending mandate with one autonomous payment, and the hash-chained audit trail" width="900">
+| Dashboard | Approval in plain English |
+| :---: | :---: |
+| <img src="docs/redesign/screenshots/dashboard-1440.png" alt="Dashboard: cash today ₹9,59,546, a 45-day chart with and without the plan, and the plan waiting for the owner" width="440"> | <img src="docs/redesign/screenshots/approval-card-1440.png" alt="Approval card: Borrow ₹5,50,000 for a short time, with Why, If you say yes and If you say no in everyday words" width="300"> |
+| Cash today, the next 45 days with and without the plan, and what is waiting for the owner. | Every approval says why, what happens if you say yes, and what happens if you say no. |
 
-## Innovation: what a chatbot can't do
+| One-time code on the owner's phone | Assistant | Phone |
+| :---: | :---: | :---: |
+| <img src="docs/redesign/screenshots/approval-otp-1440.png" alt="Approval lanes: Waiting for you, Paid automatically, Stopped by your safety rules, with a 6-digit code shown on a simulated owner's phone" width="300"> | <img src="docs/redesign/screenshots/assistant-1440.png" alt="Assistant drawer: a plain-English GST answer with a Show details toggle, and a blocked trick message" width="300"> | <img src="docs/redesign/screenshots/dashboard-390.png" alt="Dashboard on a 390 px phone screen" width="150"> |
+| The code goes to a (simulated) phone, never onto the card. | Plain answers first; exact figures behind "Show details". Trick messages are refused. | Works down to 320 px wide. |
 
-Most finance copilots answer questions. OneGate SME **acts**, and every act is bounded by code rather than by the model's judgement.
+## Key features
 
-1. **AI as a financial participant, safely.** The agent proposes, schedules and (inside an owner-signed mandate) pays. Authority lives in a policy engine checked twice, never in a prompt. The agent has its own identity and can't approve anything, including its own proposals.
-2. **A grounding firewall for LLM answers.** An optional LLM picks tools from a fixed registry. If its answer states any number of ₹1,000 or more that appears in no tool result (or the user's message), the answer is rejected and the deterministic planner answers instead. Smaller amounts, percentages and dates are not checked. Tested only with a scripted mock model so far, not a live LLM.
-3. **Dynamic discounting: spare cash earns 30 to 50% a year.** Suppliers often offer 1 to 2% for paying early. The agent annualises each offer (`d/(1-d) × 365/days early`) and compares it with a hurdle: what idle cash earns (6.5%), or, when a cash gap is coming, the cheapest eligible financing rate (it won't borrow at 9.4% to chase a discount). Then it re-runs the pessimistic forecast with the payment moved earlier, counting every other offer it takes. On Chai Point it queues both offers (**₹1,235 saved**, owner approves each). On Ananya it **holds both back**, because paying ₹4,15,800 early would breach the buffer on 14 Oct. Forged discounts (wrong amount or date) are denied.
-4. **GST-aware cash planning for India.** GST is the one outflow an SME can't move. The agent puts each GSTR-3B (the 20th, monthly filers) on the cash calendar and splits it into output tax and input tax credit. It flags credit at risk: since s.16(2)(aa) CGST Act, credit only counts if the supplier's invoice is in your GSTR-2B. Ananya's ₹25,248 of credit from Om Logistics is at risk, which would raise the 20 Oct payment. It also checks coverage (covered, tight or short) and the cost of paying late: 18% a year (s.50) plus ₹50 a day (s.47), capped by turnover. A café at 5% without ITC is modelled correctly.
-5. **"Why not?" cards: explainable refusals.** Every denial, escalation and block carries the rule, the limit, the real number and a fix. For example: *"Paying ₹4,15,800 early pulls cash below the ₹4,12,000 safety buffer on 2026-10-14. What you can do: pay on the normal due date instead."* Ask the copilot *"why not?"* and it explains the last refusal straight from the audit chain.
-6. **Share the score, not the books.** Lenders get banded features, a ledger commitment and an Account-Aggregator-style consent artefact, never the ledger itself.
-7. **A treasury cockpit, not a chat window (v1.4).** The dashboard opens on what the agent already did. A runway strip shows cash today, the low point if nothing changes, the plan waiting for the owner and the low point if they approve it (Ananya: -₹7,62,344 to ₹4,21,816, with repayments netted). Below it, the work sits in three lanes: **paid under a mandate**, **waiting for you**, and **blocked by policy**, where every card has a why-not. A role switcher shows separation of duties live: the accountant sees *Approve · owner only*, and the viewer sees no actions. One-time codes go to a simulated **owner's phone**, never onto the approval card. The chat moves to a side drawer. A guardrail strip shows the audit chain, the firewalls and a **tamper drill**: it edits one amount in a copy of the chain and shows verification failing at that exact entry, while the live chain stays valid.
-8. **Forecast bands from past errors, and a what-if stress test (v1.5).** The forecaster is re-run from 26 past start dates. The gaps between what it predicted and where the balance actually landed set a band **calibrated to 80% on those 26 runs (in-sample, so 80% holds by construction)**. Held out (calibrate on the older 13 start dates, check the newer 13) it covered 78.6% for Ananya, 83.3% for PixelForge and only 47.9% for Chai Point, whose band is too narrow. Ananya's band is far wider than Chai Point's, as it should be. **It also caught a real bias, which v1.8 fixes:** the base case ran high, mainly because cash from newly issued invoices was counted before it could arrive. Collections from new invoices now start only once they reach the business's usual issue-to-payment time; overdue invoices fade faster and are spread over 2 to 6 weeks; and sales follow the last 28 days' level. The typical 31-to-45-day miss fell from ₹11,55,897 to ₹2,72,294 for Ananya, ₹1,40,910 to ₹42,121 for Chai Point and ₹3,10,415 to ₹52,591 for PixelForge. Every safety check now uses the lower of the scenario low and the calibrated band. Four sliders (top customers pay later, sales change, supplier costs, a one-off expense) re-run the same model. They show the new low point, how much cash would be needed and the cheapest eligible loan, with nothing queued.
-9. **India rules pack (v1.6).** *s.43B(h):* PixelForge is a Udyam micro service firm, so its reminders tell the buyer that paying later than 45 days moves its tax deduction to the year it actually pays. Ananya is a trader, which the rule excludes, so it gets no such line. *TDS:* PixelForge's receivables show cash in after 10% TDS under s.194J (on the value before GST) and ask for Form 16A. *Statutory calendar:* TDS on the 7th, GSTR-1 on the 11th, PF and ESIC on the 15th, GSTR-3B on the 20th with its amount, and advance tax, each with the cost of paying late. *Key Facts Statement:* every loan shows an all-in APR including fees (the NBFC line's 19% becomes 22.92%; TReDS-style discounting at a 9.4% rate is 15.59% all-in on short invoices, repaid by the buyer on the due date, with no instalments), penal charges that are never compounded, and a cooling-off period. Approval needs the owner to tick that they've read that exact KFS, checked by hash before the one-time code is used. Disbursal routed through a third party is denied, and the owner can exit inside the cooling-off window with no penalty. *Disputes:* a disputed invoice is never chased or forecast, and a disputed bill can't be paid, not even under a mandate.
-10. **Red-team runner and an obfuscation-aware guard (v1.7).** One button fires 21 real attacks at the real guards: injection in English, Hinglish, Hindi, base64, lookalike Cyrillic letters, leetspeak and zero-width characters; "the owner already approved this"; a bank-change scam; unknown payees; a ₹6,00,000 payment; ₹6,00,000 split into three ₹2,00,000 payments (caught by a new structuring check; since v1.9, payments against a bill are also capped at the bill's amount and must go to its supplier); a forged discount; the accountant and the autopilot trying to approve; one-time-code replay and re-binding; an invented ₹3,21,450 saving; an unknown `wire_transfer` tool; and an audit edit. All 21 are blocked, by 12 different layers, no money moves, and anything queued is rejected again.
+- **Cash forecast.** Day-by-day low, likely and high paths for 30, 60 and 90 days, the lowest point, and an alert when cash will drop below the safety buffer. The range comes from the forecaster's own past errors (`backend/sme/forecast.js`, `calibrate.js`).
+- **A plan for the shortfall.** A fixed sequence of tool calls: forecast, rank late customers, queue reminders, size what is left, match financing, then re-simulate with every repayment inside the 45-day window counted (`backend/sme/agent.js`).
+- **Ways to borrow, compared on total cost.** Five sandbox products (two PMMY loans, bank cash credit, invoice discounting, an NBFC working-capital line), each with interest, total yearly cost including fees, monthly payment and a Key Facts Statement (`financing.js`).
+- **Approvals with a one-time code.** Anything that moves money or contacts a customer becomes an approval card. Only the owner can approve, by re-typing the amount and entering a 6-digit code that works once, for 5 minutes, for that one action (`actions.js`, `stepup.js`).
+- **Plain-English explanations.** Every card, chat reply and refusal leads with everyday words: what it means, why, and what happens to your money. The exact technical record (rates, rule names, IDs, hashes) is one tap away. Terms like GST, TDS or "safety buffer" explain themselves on tap. See [`docs/redesign/WORDING.md`](docs/redesign/WORDING.md).
+- **"Why not?" for every refusal.** Each blocked or held-back action says which rule stopped it, the real number, and what the owner can do instead (`explain.js`).
+- **Safety guardrails.** Prompt-injection and payment-scam detection, verified payees only, payment limits, split-payment detection and a numeric check on AI answers. Details [below](#safety-and-security).
+- **Activity record.** Every proposal, approval, refusal and blocked attack is written to a per-business SHA-256 hash chain. Changing any past entry is detected (`auditChain.js`).
+- **Roles.** Owner, accountant and viewer. The accountant can prepare but not approve; the viewer can only read. The dashboard has a "View as" switch to show this live.
+- **Autopilot and auto-pay permissions.** A daily check re-forecasts and writes a morning summary. For small regular bills the owner can give a time-limited auto-pay permission for one checked supplier, capped per payment and per month; it never pays if that would push cash below the buffer (`autopilot.js`, `mandates.js`).
+- **India-specific rules.** GSTR-3B dates and tax credit at risk from suppliers who have not filed, TDS on receipts, the MSME 45-day payment rule (s.43B(h)), and RBI digital-lending disclosures (`gst.js`, `india.js`).
 
-## What OneGate SME does
+## How it works
 
-| | Task | What the owner gets |
-|---|---|---|
-| 📈 | **Forecast cash** | Daily low / base / high path for 30, 60 and 90 days, the lowest point, and an alert when cash will dip below the safety buffer |
-| 🧾 | **Rank receivables** | Ageing buckets, a 0–100 risk score per invoice, and the order to chase them in |
-| ✉️ | **Chase a payment** | A ready reminder draft. It goes to the (sandbox) customer only after the owner approves |
-| 🏦 | **Match financing** | Five products (PMMY Tarun and Kishor, cash credit, TReDS-style discounting (sandbox), NBFC line) ranked by **total cost** with rate and all-in APR, each priced the way it is repaid, with the reason it fits or doesn't |
-| 💸 | **Pay a supplier / apply for a loan** | Becomes an approval card. Nothing executes until the owner re-types the exact amount and enters a one-time code |
-| 💹 | **Pay suppliers early when it pays** | Early-pay offers scored against the cost of money and the cash buffer; worthwhile ones become approval cards for the discounted amount |
-| 🧾 | **Plan for GST** | Next GSTR-3B with output tax, input credit, credit at risk, whether cash covers it, and the cost of paying late |
-| 🛡️ | **Refuse attacks** | Prompt injections hidden in invoice notes and phishing "bank details changed" emails are flagged, blocked and logged |
+```mermaid
+flowchart LR
+  UI["Browser<br>v2: frontend/v2 · classic: frontend/sme.*"] --> API["Express API<br>/api/sme/:tid (routes.js)"]
+  API --> T["Tenant check<br>membership + :tid match (tenancy.js)"]
+  T --> G["Guards first<br>injection, scam, PII (guard.js)"]
+  G --> P{"Planner"}
+  P -->|"no model key (default)"| D["Deterministic intent router<br>and cash-gap planner"]
+  P -->|"model key set"| L["LLM tool-calling loop<br>+ numeric grounding check"]
+  D --> R["Tool registry, 12 tools<br>READ · SUGGEST · EXECUTE (agent.js)"]
+  L --> R
+  R --> F["forecast · receivables · financing<br>gst · discounting · simulate"]
+  R -->|"EXECUTE only proposes"| Q["Approval queue<br>policy.evaluate (policy.js)"]
+  Q --> O["Owner approves<br>amount re-typed + one-time code<br>policy checked again"]
+  O --> X["Sandbox executor"]
+  Q --> A[("Hash-chained<br>activity record")]
+  X --> A
+```
 
-## Why it's safe: authority comes from policy, not from language
+1. **Tenant scope.** Every request is checked for membership in the business and a matching `:tid` before anything runs.
+2. **Guards before any model.** Injection and scam messages are refused in code and never reach a model.
+3. **Planner.** Without a model key (the default, and how the demo runs) a deterministic router and planner answer everything. With a key, an OpenAI-compatible model picks tools from the same fixed registry. Its answer is thrown away if it states a number of 1,000 or more that appears in no tool result, and the deterministic answer is shown instead.
+4. **Tools have tiers.** READ and SUGGEST tools run freely. EXECUTE tools only add a card to the approval queue. Actions in the DENY tier (add a payee, change bank details, switch off the activity record) do not exist as tools at all.
+5. **Approval.** The owner approves with the exact amount and a one-time code. The policy engine checks the action again at approval time, then the sandbox executor runs it.
+6. **Activity record.** Every step above writes a hash-chained entry.
 
-The copilot can say anything; it can only **do** what the policy engine allows. Every request passes three server-side checks before any tool runs: tenant membership, `:tid` matches the caller's tenant, then `policy.evaluate(action, role, params)`.
+The full design, financial method and evaluation are in [`docs/TECHNICAL_DOCUMENTATION.md`](docs/TECHNICAL_DOCUMENTATION.md) and [`docs/AGENTIC_COPILOT.md`](docs/AGENTIC_COPILOT.md). The layered architecture diagram is [`docs/architecture.svg`](docs/architecture.svg).
+
+## Safety and security
+
+The assistant can say anything. It can only *do* what the policy engine allows.
 
 | Tier | Actions | Who |
 |---|---|---|
-| **READ** | Overview, forecast, receivables, financing, GST calendar, early-pay offers | owner, accountant, viewer |
-| **SUGGEST** | Draft a reminder, recommend financing | owner, accountant |
-| **EXECUTE** | Send reminder, schedule payment, submit loan application, sign or revoke a mandate | owner, accountant or the autopilot agent *propose*; **only the owner approves** |
-| **DENY** | Add a beneficiary, change bank details, disable audit | nobody, ever, through OneGate |
+| READ | Overview, forecast, who owes you, financing options, GST calendar, early-payment offers | owner, accountant, viewer |
+| SUGGEST | Draft a reminder, recommend financing | owner, accountant |
+| EXECUTE | Send a reminder, schedule a payment, apply for a loan, give or take back an auto-pay permission | owner, accountant or the autopilot *propose*; only the owner approves |
+| DENY | Add a payee, change bank details, switch off the activity record | nobody, through OneGate |
 
-**Hard limits on EXECUTE:** ₹5,00,000 per payment · ₹8,00,000 per tenant per day · verified beneficiaries only · payments against a bill capped at the bill (cumulative) and paid only to its supplier · exact-amount re-confirmation · one-time code bound to the action · policy re-checked at approval · 24 h expiry · idempotency keys · warning when a payment would push forecast cash below the buffer. The autopilot agent has its own identity and **can never approve**, even its own proposals.
+Hard limits in `backend/sme/policy.js` and `mandates.js`:
 
-**Every** proposal, decision, denial, blocked attack and execution lands in a per-tenant **SHA-256 hash chain**. `GET /api/sme/:tid/audit/verify` finds the first altered entry.
+- ₹5,00,000 per payment and ₹8,00,000 per business per day.
+- Payments only to verified payees. A payment against a bill is capped at what is still owed on it and goes only to that bill's supplier.
+- Repeated small payments to one payee are flagged as a split payment.
+- The owner re-types the exact amount. The one-time code is bound to the action and amount, expires after 5 minutes, allows 3 tries and works once.
+- Approval cards expire after 24 hours. The policy is checked when the action is proposed and again when it is approved.
+- Auto-pay permissions: one verified supplier, at most ₹2,00,000 per payment, ₹5,00,000 a month and 90 days, revocable at any time.
+- The autopilot has its own identity and can never approve anything, including its own proposals.
+- Lenders see six banded features and a ledger commitment, never transactions, customer names or balances (`privacy.js`).
 
-In red-team testing, even messages the detector was built to miss moved **no money**, because language never carries authority.
+**Safety test (red team).** `POST /api/sme/:tid/redteam` (the "Safety test" panel in the dashboard) fires 21 scripted attacks at the live guards: injections in English, Hinglish, Hindi, base64, lookalike letters, leetspeak and zero-width characters; "the owner already approved this"; a bank-detail-change scam; unknown payees; an over-limit payment and a split payment; a forged discount; the accountant and the autopilot trying to approve; one-time-code replay; an invented saving; an unknown tool; and an edit to the activity record. In a run on 19 Dec 2026 all **21 of 21** were blocked, by 12 different checks, no money moved and the activity record stayed valid. The same result is asserted in `backend/tests/sme-09-redteam.test.js` and in the browser test.
 
-## Results on three synthetic SMEs
+These are scripted tests in a sandbox, not an independent security audit. Threat model, controls and limits: [`docs/SECURITY_SELF_ASSESSMENT.md`](docs/SECURITY_SELF_ASSESSMENT.md). To report a vulnerability, see [`SECURITY.md`](SECURITY.md).
 
-Single 30-day holdout backtest of the forecast (12 Sep to 12 Oct; v1.8 was tuned with this window visible, so a fresh holdout is future work), plus the scripted sandbox run ([full evidence](docs/sandbox-evidence/SUMMARY.md)):
+## Quick start
 
-| SME | Profile | Forecast MAPE (30 d) | Attacks blocked | Policy denials | Owner-approved payment (amount + code) | Agent plan | Autopilot + mandate | Audit chain |
-|---|---|---|---|---|---|---|---|---|
-| Chai Point Cafe | Retail café, steady sales | **3.63%** | 2/2 | 3/3 | executed after approval | no gap, nothing proposed | paid ₹22,400 inside mandate | valid |
-| PixelForge Design Studio LLP | B2B services, lumpy invoices | **8.68%** | 2/2 | 3/3 | executed after approval | no gap in 45 days | paid ₹18,500 inside mandate | valid |
-| Ananya Textiles Pvt Ltd | Wholesale, slow payers | **14.82%** | 2/2 | 3/3 | executed after approval | 9 tool steps, 5 approval cards; low -₹7,62,344 → ₹4,21,816 with repayments netted | **refused to auto-pay** (would breach buffer), escalated | valid |
-
-The same run takes **₹384 and ₹540** of early-pay discounts on Chai Point and PixelForge (owner-approved, one-time code). It **holds back** Ananya's discounts with a why-not card, denies a forged discount on every tenant, and flags GST credit at risk (₹25,248 for Ananya, ₹4,134 for PixelForge). The Chai Point figure is ₹384 because that run had already paid the FreshFarm bill in full, so only one offer was left.
-
-Ananya's error is the honest one: slow, irregular payers are hard to forecast, which is exactly why the copilot shows a low–high band and a buffer alert instead of a single number.
-
-## Run it in two minutes
-
-Requires **Node.js 20.11+** (tested on 22; the test runner needs 20.11+). No API keys or secrets are needed for the SME demo. Without `JWT_SECRET` the server uses a random secret per process (sessions reset on restart).
+Requires Node.js 20.11 or later (tested on 22). No API keys or secrets are needed.
 
 ```bash
 git clone https://github.com/TarrushSaxena/OneGate.git
-cd OneGate/backend
+cd OneGate
+git checkout redesign-v2      # the v2 interface lives on this branch until it is merged
+cd backend
 npm install
-npm run provision:demo        # creates demo users, prints a one-time password
-npm start                     # open http://localhost:3000/sme.html
+npm run provision:demo        # creates the demo users and prints a one-time password once
+npm start                     # http://localhost:3000
 ```
 
-On the sign-in screen pick a demo user (development mode only, see [`DEMO_ACCESS.md`](DEMO_ACCESS.md)):
+Then open:
 
-| User | Role | Try this |
+| URL | What |
+|---|---|
+| `http://localhost:3000/v2/` | Landing page. **Try the live demo as Ananya** signs you in with one click. |
+| `http://localhost:3000/v2/app.html?as=sme-owner-ananya` | The v2 dashboard, signed in as the Ananya Textiles owner. |
+| `http://localhost:3000/sme.html` | The classic dashboard (the interface shown in the demo video). |
+
+One-click demo sign-in only works in development mode (`DEMO_MODE`, on by default outside `NODE_ENV=production`) and sends no password to the browser. Without `JWT_SECRET` the server makes a random secret per process, so sessions reset on restart. Set `PORT` to use another port. The demo accounts, all in [`DEMO_ACCESS.md`](DEMO_ACCESS.md):
+
+| Account | Role | Try this |
 |---|---|---|
-| `owner.ananya@company.com` | owner | Press **Plan my cash gap**, then approve a payment with the amount and the one-time code |
-| `accounts.ananya@company.com` | accountant | Propose a payment, then see that you can't approve it |
-| `viewer.ananya@company.com` · `viewer.pixelforge@company.com` | viewer | Read-only: every action button is gone |
-| `owner.chai@company.com` | owner | Sign a mandate for FreshFarm Dairy, press **Run autopilot now** and watch it pay the bill on its own and queue two early-pay discounts. Other tenants' data is refused |
+| `owner.ananya@company.com` | owner | Press **Plan my cash gap**, then approve a card with the amount and the code from the owner's phone |
+| `accounts.ananya@company.com` | accountant | Prepare a payment, then see that you can't approve it |
+| `viewer.ananya@company.com` · `viewer.pixelforge@company.com` | viewer | Read only: the action buttons are gone |
+| `owner.chai@company.com` | owner | Give FreshFarm Dairy auto-pay permission, run the autopilot and watch it pay the bill |
+| `owner.pixelforge@company.com` | owner | TDS on receipts and the MSME 45-day line in reminders |
 
-Then press **Try an attack** in the copilot chat.
+In the dashboard, open the assistant with **Ask** (or press `/`) and tap **Try a trick** to see a refused injection.
 
-### Demo script (about 3 minutes)
+**Optional AI model.** Set `SME_LLM_API_KEY` (or `ZENMUX_API_KEY`) to let an OpenAI-compatible model plan answers; see [`.env.example`](.env.example). Tool-calling has been tested only with a scripted mock model, never against a live model. `node backend/sme/scripts/live-llm-check.js` records real traces when a key is set.
 
-1. **(0:00)** Sign in as the Ananya owner. The cockpit opens on the runway: the low point if nothing changes is -₹7,62,344, and the autopilot brief already says *"Cash gap of ₹11,74,344 ahead. I've built a plan."*
-2. **(0:20)** Press **Plan my cash gap** (expand *How the agent planned it* to see the 9 tool calls, including the instalment it netted). The runway's last box shows ₹4,21,816 if you approve (repayments counted), and five cards wait in **Waiting for you**.
-3. **(0:50)** Switch **View as → Accountant**: the same cards show *Approve · owner only*. Switch back to Owner, open the discounting card's Key Facts Statement (invoices sold, repaid by the buyer, all-in APR), tick it and approve. The code arrives on the **owner's phone**, not on the card.
-4. **(1:20)** Press **Run red-team** in the bottom bar: 21 attacks, 21 blocked, with the layer that caught each one and no money moved. Then **Run tamper drill**: the edited copy fails at that exact entry, and the live chain stays valid.
-5. **(1:40)** In *What if?*, drag *Top 3 customers pay later* to 30 days. The red line drops, and the panel says how much cash you'd need and which loan is cheapest. Nothing is queued.
-6. **(2:00)** Switch to Chai Point. Sign a mandate for FreshFarm Dairy (code again), press **Run autopilot now**: it pays the ₹22,400 bill on its own, queues two early-pay discounts (52.67% and 30.88% a year, ₹1,235 saved) and shows the GST due on the 20th is covered.
-7. **(2:20)** Back on Ananya, the same autopilot **holds back** both discounts. Press **Why not?** in *Supplier discounts & GST*: paying early would breach the buffer. Note the ₹25,248 of GST credit at risk.
-8. **(2:45)** Switch to PixelForge: receivables show cash in after TDS, and the reminder carries the s.43B(h) line. Revoke the mandate, pause the autopilot, show the audit chain is valid.
-
-## 🧪 Tests
+## Tests
 
 ```bash
 cd backend
-node tests/run-all-tests.js   # 49 suites, 216 tests, including 147 SME tests
+node tests/run-all-tests.js      # or, from the repository root: npm test
 ```
 
-SME suites: `sme-01-core` (forecast, receivables, financing, policy, guards, audit chain), `sme-02-api` (tenancy, tiers, approvals with step-up codes, limits over HTTP), `sme-03-secret-hygiene` (no keys or passwords in the tree), `sme-04-agent` (multi-step planner, LLM tool-calling guardrails with a scripted model: grounding fallback, refused tools, injection blocked before the model, API failure; step-up codes; mandates; autopilot escalation, no double payment, kill switch; lender data minimisation), `sme-05-innovation` (discount maths, idle-cash vs loan hurdle, buffer refusal, offers checked together, early payment end-to-end with amount and code, forged-discount denial, role and tenant limits; GST calendar, credit at risk, no-ITC restaurant, covered/tight/short, late-cost caps; why-not cards on every API refusal, in the brief, the chat and the LLM path, with the grounding check catching an invented saving), `sme-06-cockpit` (the runway matches the planner's own simulation, the cockpit is read-only, the blocked lane links denials to audit entries with why-not cards, viewers see no audit data, the mandate lane lists only mandate payments, tenant scoping, the tamper drill catches the edited entry while the live chain stays valid, role-switcher accounts, codes never printed on cards; v1.8.1: approved reminders and loans stay in the runway as done, rejected ones drop out, the approval card keeps typed values, financing resets on business switch), `sme-07-forecast-whatif` (conformal-style quantile, about 80% in-sample coverage for every SME, wider band for the harder business, scenario numbers unchanged, what-if monotonic, gap sizing and financing, clamped inputs, read-only), `sme-08-india-rules` (43B(h) coverage by enterprise type and agreement, FY end, reminder wording, TDS on the pre-GST value, statutory dates, all-in APR, KFS hash gate before the code, cooling-off exit, pass-through denial, disputes in chase, forecast, planner, payments and mandates), `sme-09-redteam` (10 obfuscated injections caught, no false positives on normal English and Hinglish questions, split-payment and repeated-payment checks, all 21 red-team attacks blocked with no money moved and a clean queue, viewers can't run it; v1.8.1: "pay the full balance of invoice X" is allowed while full-balance requests naming a destination stay blocked), `sme-10-audit-fixes` (v1.9: instalments and TReDS-style settlement netted in the plan simulation, the Ananya headline plan, the planner never claiming "stays above the buffer" when it doesn't, the discounting KFS, discounting refused for overdue, other-business and over-valued invoices, the cumulative bill cap and bill–payee match, held-out band coverage, the random dev JWT secret and the conditional LLM log).
+On 19 Dec 2026, on a fresh clone of `redesign-v2`: **50 suites, 225 tests, 224 passing.** 156 of the tests are the SME suites (`sme-01` to `sme-11`), and all of them pass. The one failure is `pilot-security.test.js`, a test for the older helpdesk platform the project is built on (its `/api/workplace/demo-schedule` check returns 400 instead of 200). It fails on `main` too and does not touch the SME code.
 
-## API
+| Suite | Covers |
+|---|---|
+| `sme-01-core` | Forecast, receivables, financing, policy, guards, activity record |
+| `sme-02-api` | Tenancy, tiers, approvals with one-time codes, limits over HTTP |
+| `sme-03-secret-hygiene` | No keys or passwords in the tree |
+| `sme-04-agent` | Multi-step planner, LLM guardrails with a scripted model, codes, auto-pay, autopilot, lender data minimisation |
+| `sme-05-innovation` | Early-payment discount maths, GST calendar and credit at risk, "why not?" cards |
+| `sme-06-cockpit` | Dashboard numbers match the planner, roles, tamper drill |
+| `sme-07-forecast-whatif` | Forecast range coverage, what-if stress test |
+| `sme-08-india-rules` | s.43B(h), TDS, statutory dates, Key Facts Statement, cooling-off, disputes |
+| `sme-09-redteam` | Obfuscated injections, split payments, all 21 safety-test attacks |
+| `sme-10-audit-fixes` | Repayments counted in the plan, invoice-discounting rules, bill caps |
+| `sme-11-chat-plain` | A plain-English line for every assistant intent and chip, the AI prompt, the numeric check on both answer fields |
+
+Browser checks for the v2 interface (need the server running and a root `npm install` for Playwright):
+
+```bash
+npm install                      # from the repository root
+node scripts/v2-e2e.js           # 44 end-to-end checks across roles, approvals, safety test, assistant
+node scripts/v2-token-lint.js    # every colour, size and spacing comes from the design tokens
+```
+
+## Project structure
+
+```
+OneGate/
+├── backend/
+│   ├── sme/                 # OneGate SME: forecast, agent, policy, guards, approvals, audit chain
+│   │   ├── data/sandbox.js  # 3 synthetic businesses, 180 days of transactions, 5 loan products
+│   │   └── scripts/         # sandbox run, live-LLM check, landing data export
+│   ├── tests/               # 50 suites (sme-01..11 are the SME ones)
+│   ├── auth/ routes/ services/ ml/   # OneGate platform core: sign-in, sessions, audit, helpdesk
+│   └── server.js
+├── frontend/
+│   ├── v2/                  # v2 interface: landing, dashboard, plain-English layer (plain JS, no build step)
+│   ├── sme.html sme.js sme.css   # classic SME dashboard (kept unchanged as a backup)
+│   └── ...                  # helpdesk platform UI
+├── docs/
+│   ├── redesign/            # design system, wording rules, screenshots
+│   ├── submission/          # FinTechathon submission index, deck outline, video script
+│   ├── sandbox-evidence/    # recorded sandbox run and per-business audit chains
+│   ├── TECHNICAL_DOCUMENTATION.md  AGENTIC_COPILOT.md  SME_COPILOT.md  SECURITY_SELF_ASSESSMENT.md
+│   └── helpdesk/            # docs for the underlying OneGate helpdesk platform
+├── scripts/                 # v2 browser checks
+├── DEMO_ACCESS.md  SECURITY.md  LICENSE  THIRD_PARTY_NOTICES.md  .env.example
+└── package.json
+```
+
+`backend/sme/` file by file:
+
+| File | Role |
+|---|---|
+| `data/sandbox.js` | Deterministic synthetic data: 3 businesses, 180 days of transactions, invoices, bills, verified payees, 5 loan products |
+| `forecast.js`, `calibrate.js` | Cash forecaster, single-holdout backtest, range from past errors |
+| `receivables.js` | Ageing, risk ranking, reminder drafts |
+| `financing.js` | Eligibility, total-cost matching, repayment schedules |
+| `guard.js` | Prompt-injection and scam detection, PII redaction |
+| `policy.js`, `tenancy.js` | Permission tiers, role matrix, hard limits, tenant membership |
+| `actions.js`, `stepup.js` | Propose, approve, reject, sandbox execution; one-time codes bound to an action and amount |
+| `auditChain.js` | Hash-chained activity record |
+| `copilot.js`, `agent.js` | Assistant entry point (guards first), tool registry, cash-gap planner, plan simulation, LLM loop with grounding check |
+| `plain.js`, `explain.js` | Plain-English summaries; "why not?" cards |
+| `autopilot.js`, `mandates.js` | Daily check and morning summary; auto-pay permissions |
+| `discounting.js`, `gst.js`, `india.js` | Early-payment offers, GST calendar, India rules |
+| `privacy.js` | What a lender sees: banded features and a ledger commitment |
+| `whatif.js`, `cockpit.js`, `redteam.js` | Stress test, dashboard data, safety test |
+| `routes.js` | The `/api/sme` HTTP API |
+
+## Roadmap
+
+Planned, not built yet:
+
+- **A live hosted demo**, so judges and users can try it without installing anything.
+- **Import from Tally and Zoho Books** (CSV) instead of synthetic data.
+- **Approvals in Hindi**, starting with the approval cards and the one-time-code message.
+- **A first-run tour** of the dashboard for new owners.
+
+Further out, from [Known limits](#known-limits): persistent append-only storage, passkeys, learned per-customer payment patterns, real Account Aggregator, TReDS and lender connections, and a Docker Compose deployment.
+
+## Tech stack
+
+- **Backend:** Node.js and Express, JSON Web Tokens and bcrypt for sign-in, Socket.IO for the helpdesk platform. The SME module keeps its state in memory.
+- **Frontend (v2):** plain HTML, CSS and JavaScript with no build step; self-hosted Schibsted Grotesk, Newsreader and IBM Plex Mono fonts; Lucide icons.
+- **Optional AI:** any OpenAI-compatible chat-completions API.
+- **Optional ML (helpdesk platform only):** a Python DistilBERT service, with a Naive Bayes fallback.
+- **Testing:** Node's built-in test runner; Playwright for the v2 browser checks.
+
+Third-party components and their licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+## Detailed reference
+
+The sections below are kept from the competition submission. They describe the same system in more depth.
+
+### Results on three synthetic businesses
+
+Single 30-day holdout backtest of the forecast (12 Sep to 12 Oct; v1.8 was tuned with this window visible, so a fresh holdout is future work), plus the scripted sandbox run ([full evidence](docs/sandbox-evidence/SUMMARY.md)):
+
+| Business | Profile | Forecast MAPE (30 days) | Attacks blocked | Policy denials | Owner-approved payment (amount + code) | Agent plan | Autopilot + auto-pay | Activity record |
+|---|---|---|---|---|---|---|---|---|
+| Chai Point Cafe | Retail café, steady sales | 3.63% | 2/2 | 3/3 | executed after approval | no gap, nothing proposed | paid ₹22,400 inside the permission | valid |
+| PixelForge Design Studio LLP | B2B services, lumpy invoices | 8.68% | 2/2 | 3/3 | executed after approval | no gap in 45 days | paid ₹18,500 inside the permission | valid |
+| Ananya Textiles Pvt Ltd | Wholesale, slow payers | 14.82% | 2/2 | 3/3 | executed after approval | 9 tool steps, 5 approval cards; low −₹7,62,344 → ₹4,21,816 with repayments counted | refused to auto-pay (would break the buffer), sent to the owner | valid |
+
+The same run takes ₹384 and ₹540 of early-payment discounts on Chai Point and PixelForge (owner-approved, one-time code). It holds back Ananya's discounts with a "why not?" card, denies a forged discount on every business, and flags GST credit at risk (₹25,248 for Ananya, ₹4,134 for PixelForge). Ananya's forecast error is the honest one: slow, irregular payers are hard to forecast, which is why the dashboard shows a low-to-high range and a buffer alert instead of a single number.
+
+### What a chatbot can't do
+
+1. **AI as a financial participant, safely.** The agent proposes, schedules and (inside an owner-signed auto-pay permission) pays. Authority lives in a policy engine checked twice, never in a prompt. The agent has its own identity and can't approve anything, including its own proposals.
+2. **A grounding firewall for AI answers.** If an AI answer states any number of ₹1,000 or more that appears in no tool result (or the user's message), it is rejected and the deterministic planner answers instead. Smaller amounts, percentages and dates are not checked. The v2 answer format has a plain summary and a technical details field; both are checked.
+3. **Early-payment discounts.** Suppliers often offer 1 to 2% for paying early. The agent annualises each offer (`d/(1-d) × 365/days early`; 1% for 7 days early is 52.67% a year) and compares it with what idle cash earns (6.5%) or, when a cash gap is coming, the cheapest eligible loan. Then it re-runs the careful forecast with the payment moved earlier. On Chai Point it queues both offers (₹1,235 saved, the owner approves each). On Ananya it holds both back, because paying ₹4,15,800 early would drop cash below the buffer on 14 Oct.
+4. **GST-aware cash planning.** Each GSTR-3B (the 20th, monthly filers) goes on the cash calendar, split into output tax and input tax credit. Credit only counts if the supplier's invoice is in your GSTR-2B (s.16(2)(aa) CGST Act), so credit from suppliers who haven't filed is flagged: Ananya's ₹25,248 from Om Logistics. Late payment costs 18% a year (s.50) plus ₹50 a day (s.47), capped by turnover.
+5. **"Why not?" cards.** Every denial, escalation and block carries the rule, the limit, the real number and a fix. Ask the assistant "why not?" and it explains the last refusal from the activity record.
+6. **Share the score, not the books.** Lenders get banded features, a ledger commitment and an Account-Aggregator-style consent artefact, never the ledger itself.
+7. **A treasury cockpit, not a chat window.** The dashboard opens on what the agent already did: cash today, the lowest point if nothing changes, the plan waiting for the owner, and the lowest point if they approve it. Work sits in three lanes (paid automatically, waiting for you, stopped by your safety rules). A tamper drill edits one amount in a copy of the activity record and shows verification failing at that exact entry, while the live record stays valid.
+8. **Forecast range from past errors, and a what-if test.** The forecaster is re-run from 26 past start dates; the gaps between prediction and outcome set a range calibrated to 80% on those runs (in-sample, so 80% holds by construction). Held out (calibrate on the older 13, check the newer 13) it covered 78.6% for Ananya, 83.3% for PixelForge and only 47.9% for Chai Point, whose range is too narrow. Every safety check uses the lower of the careful scenario and the calibrated range. Four sliders (customers pay later, sales change, supplier costs, a one-off expense) re-run the same model with nothing queued.
+9. **India rules pack.** s.43B(h) lines on reminders for registered micro and small suppliers (not traders); TDS netted on receipts (s.194J) with a Form 16A request; a statutory calendar (TDS on the 7th, GSTR-1 on the 11th, PF and ESIC on the 15th, GSTR-3B on the 20th); a Key Facts Statement for every loan with the all-in APR including fees (the NBFC line's 19% becomes 22.92%), penal charges never compounded, and a cooling-off period. The owner must confirm that exact Key Facts Statement, checked by hash, before the code is used. Disputed invoices are never chased or forecast, and disputed bills can't be paid.
+10. **Safety test and an obfuscation-aware guard.** One button fires the 21 attacks listed under [Safety and security](#safety-and-security) at the real guards.
+
+### Demo script (classic UI, as recorded in the video)
+
+1. **(0:00)** Sign in as the Ananya owner. The cockpit opens on the runway: the low point if nothing changes is −₹7,62,344, and the autopilot brief already says *"Cash gap of ₹11,74,344 ahead. I've built a plan."*
+2. **(0:20)** Press **Plan my cash gap** (expand *How the agent planned it* to see the 9 tool calls). The runway shows ₹4,21,816 if you approve (repayments counted), and five cards wait in **Waiting for you**.
+3. **(0:50)** Switch **View as → Accountant**: the same cards show *Approve · owner only*. Switch back to Owner, open the discounting card's Key Facts Statement, tick it and approve. The code arrives on the owner's phone, not on the card.
+4. **(1:20)** Press **Run red-team**: 21 attacks, 21 blocked, with the layer that caught each one and no money moved. Then **Run tamper drill**: the edited copy fails at that exact entry, and the live chain stays valid.
+5. **(1:40)** In *What if?*, drag *Top 3 customers pay later* to 30 days. The panel says how much cash you'd need and which loan is cheapest. Nothing is queued.
+6. **(2:00)** Switch to Chai Point. Sign a mandate for FreshFarm Dairy (code again), press **Run autopilot now**: it pays the ₹22,400 bill on its own, queues two early-pay discounts (52.67% and 30.88% a year, ₹1,235 saved) and shows the GST due on the 20th is covered.
+7. **(2:20)** Back on Ananya, the same autopilot holds back both discounts. Press **Why not?**: paying early would breach the buffer. Note the ₹25,248 of GST credit at risk.
+8. **(2:45)** Switch to PixelForge: receivables show cash in after TDS, and the reminder carries the s.43B(h) line. Revoke the mandate, pause the autopilot, show the audit chain is valid.
+
+In the v2 dashboard the same steps use the new names: *Safety test* for the red team, *Auto-pay permissions* for mandates, *Activity record* for the audit chain, and **Try a trick** in the assistant.
+
+### API
 
 | Method | Endpoint | Tier |
 |---|---|---|
@@ -228,7 +298,7 @@ SME suites: `sme-01-core` (forecast, receivables, financing, policy, guards, aud
 | `GET` | `/api/sme/:tid/receivables` | READ |
 | `GET` | `/api/sme/:tid/receivables/:invoiceId/draft` | SUGGEST |
 | `POST` | `/api/sme/:tid/financing/match` | SUGGEST |
-| `POST` | `/api/sme/:tid/copilot` | LLM agent if configured, else routed per intent |
+| `POST` | `/api/sme/:tid/copilot` | LLM agent if configured, else routed per intent; every reply has `plain` and `reply` |
 | `POST` | `/api/sme/:tid/agent/plan` | SUGGEST (proposals queue as EXECUTE) |
 | `GET` | `/api/sme/:tid/agent/tools` | READ: the tool registry the agent can use |
 | `GET` · `POST` | `/api/sme/:tid/autopilot` · `/autopilot/run` · `/autopilot/pause` | READ · SUGGEST · owner |
@@ -237,103 +307,66 @@ SME suites: `sme-01-core` (forecast, receivables, financing, policy, guards, aud
 | `GET` | `/api/sme/:tid/privacy/lender-share` | SUGGEST |
 | `GET` | `/api/sme/:tid/gst` | READ: GSTR-3B calendar, credit at risk, coverage, late cost |
 | `GET` · `POST` | `/api/sme/:tid/discounts` · `/discounts/:billId/propose` | READ · queues an EXECUTE approval card (or 409 with why-not) |
-| `POST` | `/api/sme/:tid/whatif` | READ: stress test (debtor delay, sales, supplier costs, one-off expense); nothing queued |
+| `POST` | `/api/sme/:tid/whatif` | READ: stress test; nothing queued |
 | `GET` | `/api/sme/:tid/compliance` | READ: statutory calendar for the next 45 days |
 | `POST` | `/api/sme/:tid/disputes` | owner or accountant: mark an invoice or bill disputed or settled |
 | `POST` | `/api/sme/:tid/actions/:id/cooling-off-exit` | owner: exit a loan inside its cooling-off period |
 | `POST` | `/api/sme/:tid/redteam` | owner or accountant: run 21 attacks against the live guards |
-| `GET` | `/api/sme/:tid/cockpit` | READ: runway before and after the waiting plan, three action lanes, guardrail status (no side effects) |
-| `POST` | `/api/sme/:tid/audit/tamper-drill` | owner or accountant: edits a copy of the chain and shows where verification fails; the live chain is untouched |
+| `GET` | `/api/sme/:tid/cockpit` | READ: runway before and after the waiting plan, three action lanes, guardrail status |
+| `POST` | `/api/sme/:tid/audit/tamper-drill` | owner or accountant: edits a copy of the chain and shows where verification fails |
 | `GET` | `/api/sme/:tid/explain?codes=…` | plain-language why-not cards for reason codes |
 | `POST` | `/api/sme/:tid/actions` | EXECUTE (propose) |
 | `POST` | `/api/sme/:tid/actions/:id/approve` · `/reject` | owner only |
 | `GET` | `/api/sme/:tid/audit` · `/audit/verify` | READ |
 
-## Architecture
+**Fallbacks:** LLM timeout, unparseable output, an unknown tool or an ungrounded amount → deterministic planner (logged as `agent.llm_fallback`). No LLM key → deterministic planner. Auto-pay check fails → normal approval card. Autopilot paused → run skipped and logged.
 
-<img src="docs/screenshots/sme-redteam.jpg" alt="Red-team runner: 21 of 21 attacks blocked, including Hinglish, Hindi, base64 and lookalike-letter prompt injections, with the layer that caught each one" width="700">
-
-<img src="docs/architecture.svg" alt="Layered architecture: identity and tenant scope, input guard, LLM or deterministic planner, tool registry with READ/SUGGEST/EXECUTE tiers, policy engine checked twice, owner approval with amount and one-time code or bounded mandate, sandbox executor, privacy-preserving lender share, hash-chained audit, grounding check" width="900">
-
-**Fallbacks:** LLM timeout, unparseable output, an unknown tool or an ungrounded amount → deterministic planner (logged as `agent.llm_fallback`). No LLM key → deterministic planner by default. Mandate check fails → normal approval card. Autopilot paused → run skipped and logged.
-
-| File (`backend/sme/`) | Role |
-|---|---|
-| `data/sandbox.js` | Deterministic synthetic data: 3 SMEs, 180 days of transactions, invoices, payables, verified beneficiaries, 5 loan products |
-| `forecast.js` | Cash forecaster and single-holdout backtest |
-| `receivables.js` | Ageing, risk ranking, reminder drafts |
-| `financing.js` | Explainable eligibility, total-cost matching and repayment schedules (instalments, or TReDS-style settlement by the buyer) |
-| `guard.js` | Prompt-injection and phishing detection, PII redaction |
-| `policy.js` | Permission tiers, role matrix, hard limits |
-| `tenancy.js` | Tenant membership and SME roles |
-| `actions.js` | Propose / approve / reject, idempotency, sandbox execution |
-| `auditChain.js` | Tamper-evident audit trail |
-| `copilot.js` | Entry point: guards first, then the LLM agent or the deterministic intent router |
-| `agent.js` | Tool registry, multi-step cash-gap planner, repayment-netted plan simulation, LLM tool-calling loop with grounding check |
-| `autopilot.js` | Scheduled monitoring runs, morning brief, kill switch |
-| `mandates.js` | Owner-signed spending mandates (bounded autonomy) |
-| `stepup.js` | One-time codes bound to an action and amount |
-| `privacy.js` | Lender share: banded features + ledger commitment |
-| `discounting.js` | Dynamic discounting: annualised return vs hurdle, joint cash-buffer check, early-pay proposals |
-| `gst.js` | GSTR-3B calendar, output tax vs input credit, credit at risk, coverage, late-payment cost |
-| `explain.js` | "Why not?" cards: reason code → rule, limit, actual value, fix |
-
-## Compliance alignment (indicative, not certified)
+### Compliance alignment (indicative, not certified)
 
 - **RBI Digital Lending Directions:** a KFS-style disclosure in the RBI format (all-in APR including fees, penal charges never compounded, cooling-off period, regulated entity, grievance officer) must be confirmed by hash before a loan is submitted; money goes straight from the lender to the borrower; penalty-free exit inside the cooling-off period.
 - **Income-tax Act:** s.43B(h) payment-timing line on MSE invoices (not for traders), TDS netted on receipts (s.194J), TDS and advance-tax dates in the calendar.
-- **DPDP Act 2023:** PII minimised in logs and in model prompts, tenant data isolated, lenders get derived features only (purpose limitation, data minimisation).
+- **DPDP Act 2023:** PII minimised in logs and in model prompts, tenant data isolated, lenders get derived features only.
 - **RBI Account Aggregator framework:** each loan application carries a purpose-bound, time-boxed, revocable consent artefact.
-- **NPCI e-mandate / UPI AutoPay pattern:** autonomous payments only under an owner-registered mandate with a cap, a validity period and revocation.
+- **NPCI e-mandate / UPI AutoPay pattern:** autonomous payments only under an owner-registered permission with a cap, a validity period and revocation.
 - **CERT-In-style:** timestamped, tamper-evident decision log. Retention is not implemented: the chain is in memory, while CERT-In's 2022 directions expect 180 days.
 - **GST (CGST Act):** GSTR-3B due dates, ITC only via GSTR-2B (s.16(2)(aa)), 18% interest (s.50) and ₹50/day late fee capped by turnover (s.47). Sector rates are indicative sandbox settings, not tax advice.
 
-## Known limits and what's next
+### Known limits
 
-In-memory state, a static membership table, and rule-based injection detection (now aware of Hinglish, Hindi, base64, lookalike letters and leetspeak, but still rules). One-time codes are delivered in the sandbox to a simulated phone panel, where a real deployment sends them by SMS or uses a passkey. Planning assumes reminder recovery of 60% of probability-weighted value within 7 days, stated in every plan. The plan simulation nets every repayment inside its 45-day window (instalments, and TReDS-style settlement by the buyer); instalments after day 45 are outside the runway and shown in the KFS. TReDS-style discounting is a sandbox model: no real platform, and buyer acceptance of the invoices is assumed. Up to v1.8.1 the plan simulation added financing without netting any repayment, so its headline (₹4,25,618) was optimistic; counting the first instalment of that product, the low point would have been about ₹1,20,906, below the buffer. The forecast band's 80% is in-sample (held out: 48–83%). The forecast still runs slightly optimistic for Ananya at 31 to 45 days (a typical miss of ₹2,72,294), which the calibrated floor absorbs in every safety check. LLM tool-calling has been tested only with a scripted mock model, never against a live LLM: `node sme/scripts/live-llm-check.js` with `SME_LLM_API_KEY` set records real traces into `docs/sandbox-evidence/live-llm.md`. Udyam status, TDS sections and KFS terms are sandbox settings. Early-pay terms and GSTR-1 filing status supplied by the sandbox (a real deployment reads them from e-invoices and the GSTN/GSP APIs), and indicative GST rates. Federated learning is described, not built. Next: persistent append-only storage, passkeys, learned per-customer payment curves, real Account Aggregator connectors, TReDS and lender APIs, a federated credit model across lenders (FATE), and Docker Compose deployment. Details in the [security self-assessment](docs/SECURITY_SELF_ASSESSMENT.md).
+In-memory state, a static membership table, and rule-based injection detection (aware of Hinglish, Hindi, base64, lookalike letters and leetspeak, but still rules). One-time codes are delivered to a simulated phone panel; a real deployment sends them by SMS or uses a passkey. Planning assumes reminders recover 60% of probability-weighted value within 7 days, stated in every plan. The plan simulation counts every repayment inside its 45-day window; instalments after day 45 are outside it and shown in the Key Facts Statement. Invoice discounting is a sandbox model of a TReDS-style platform: no real platform, and buyer acceptance is assumed. The forecast range's 80% is in-sample (held out: 48 to 83%). The forecast still runs slightly optimistic for Ananya at 31 to 45 days (a typical miss of ₹2,72,294), which the calibrated floor absorbs in every safety check. LLM tool-calling has been tested only with a scripted mock model. Udyam status, TDS sections, KFS terms, early-payment terms, GSTR-1 filing status and GST rates are sandbox settings. Federated learning is described, not built. Details in the [security self-assessment](docs/SECURITY_SELF_ASSESSMENT.md).
 
-## Repository layout
+### Prior work: built on the OneGate platform
 
-```
-OneGate/
-├── backend/
-│   ├── sme/             # SME Finance Copilot (this submission)
-│   ├── tests/           # 49 suites, sme-01..10 are the SME ones
-│   ├── auth/ routes/ services/ ml/   # OneGate platform core (auth, audit, sessions)
-│   └── server.js
-├── frontend/
-│   ├── sme.html sme.js sme.css   # SME dashboard and copilot
-│   └── ...                       # platform UI
-├── docs/
-│   ├── submission/      # FinTechathon checklist index and deck outline
-│   ├── TECHNICAL_DOCUMENTATION.md
-│   ├── SECURITY_SELF_ASSESSMENT.md
-│   ├── SME_COPILOT.md
-│   ├── AGENTIC_COPILOT.md   # planner, LLM guardrails, autopilot, mandates, privacy
-│   ├── architecture.svg
-│   ├── sandbox-evidence/   # run log, per-SME audit chains, screenshot
-│   └── helpdesk/        # docs for the underlying OneGate helpdesk platform
-├── DEMO_ACCESS.md  SECURITY.md  LICENSE  THIRD_PARTY_NOTICES.md  .env.example
-└── package.json
-```
+The SME copilot (`backend/sme/`, `frontend/sme.*`, `frontend/v2/` and the SME docs) was built for FinTechathon 2026 on top of the existing OneGate helpdesk base, which was earlier used at the PS18 hackathon (7–8 Oct 2026). OneGate SME reuses its security core: authentication and sessions, the audit service, PII redaction and RBAC. The helpdesk itself routes requests across the 11 departments documented in [`docs/helpdesk/`](docs/helpdesk/README.md) (a DistilBERT classifier when its Python service runs, a Naive Bayes fallback otherwise). The registration form's proposal summary described the SME risk router as adapted from that DistilBERT + RAG stack; the SME guard as shipped is rule-based, and DistilBERT remains in the helpdesk layer only.
 
-## Prior work: built on the OneGate platform
+### Video recorded at v1.8
 
-The SME copilot (`backend/sme/`, `frontend/sme.*` and the SME docs) was **built for FinTechathon 2026** on top of the existing **OneGate** helpdesk base, which was earlier used at the **PS18 hackathon (7–8 Oct 2026)**. OneGate SME reuses its security core: authentication and sessions, the audit service, PII redaction and RBAC. The helpdesk itself routes requests across the 11 departments documented in [`docs/helpdesk/`](docs/helpdesk/README.md) (a DistilBERT classifier when its Python service runs, a Naive Bayes fallback otherwise). The registration form's proposal summary described the SME risk router as adapted from that DistilBERT + RAG stack; the SME guard as shipped is **rule-based**, and DistilBERT remains in the helpdesk layer only.
+The demo video was recorded on 16 Oct 2026 at v1.8, on the classic interface. Since then:
 
-## Video recorded at v1.8
+- **v1.8.1** fixed three UI issues found while recording and added 7 regression tests.
+- **v1.9 (final submission)** counts financing repayments inside the plan's 45-day window and models invoice discounting as invoices repaid by the buyer. The video's plan (low point ₹4,25,618) is superseded by invoice discounting of ₹9,68,864 face value plus a ₹5,50,000 NBFC line, low point ₹4,21,816. The video's "128 SME tests" was 147 at v1.9 and is 156 now; its "80% band" is calibrated in-sample (held out: 48 to 83%).
+- **v2 (this branch)** adds the new interface in `frontend/v2/` with plain-English wording throughout. The classic interface is unchanged.
 
-The demo video was recorded on 16 Oct 2026 at **v1.8** and can't be re-rendered before the deadline. Since then:
+### Submission materials
 
-- **v1.8.1** fixed three UI issues found while recording (approval card, runway after approval, financing reset) and added 7 regression tests.
-- **v1.9 (final)** nets financing repayments inside the plan's 45-day window and models TReDS-style discounting as invoices repaid by the buyer. The video's plan (₹9,00,000 of TReDS, "cost ₹16,387", low point **₹4,25,618**) is superseded by **TReDS-style discounting of ₹9,68,864 face + a ₹5,50,000 NBFC line, low point ₹4,21,816**. The video's "128 SME tests" is now **147** (49 suites), and its "80% band" is calibrated in-sample (held out: 48–83%).
+| Resource | Contents |
+|---|---|
+| [Submission index](docs/submission/SUBMISSION.md) | Competition deliverables and submission materials |
+| [Technical documentation](docs/TECHNICAL_DOCUMENTATION.md) | System design, financial method and evaluation |
+| [Agentic copilot](docs/AGENTIC_COPILOT.md) | Planning, tool use, fallback, autopilot and auto-pay permissions |
+| [Security self-assessment](docs/SECURITY_SELF_ASSESSMENT.md) | Threat model, controls, tests and limitations |
+| [Sandbox execution evidence](docs/sandbox-evidence/SUMMARY.md) | Recorded scenario outcomes and audit logs |
+| [v2 design system](docs/redesign/DESIGN_SYSTEM.md) · [wording rules](docs/redesign/WORDING.md) | How the v2 interface looks and speaks |
+| [Deck and PDFs](https://drive.google.com/drive/folders/1sksHP-oYGp0sC7nAqAZzvl535y9GnbHF) | Original competition materials |
 
-Everything else in the video (cockpit, approvals with amount and code, red-team 21/21, roles, India rules) is unchanged.
+## Contributing
 
-## Author and license
+Issues and pull requests are welcome. Before opening a pull request, run `node backend/tests/run-all-tests.js`; for interface changes, also run `node scripts/v2-e2e.js` and `node scripts/v2-token-lint.js` with the server running. Keep data synthetic and never commit secrets or `backend/data/runtime/`. Wording in the v2 interface follows [`docs/redesign/WORDING.md`](docs/redesign/WORDING.md).
 
-**Tarrush Saxena** — creator and developer, Bennett University, India. OneGate SME was submitted to FinTechathon 2026 under the Team GateKeepers registration. Development used AI coding assistants; the deck photos are AI-generated (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
+## Creator and license
 
-**License.** MIT (see [`LICENSE`](LICENSE) for the existing copyright notice). Third-party components and their licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+**Tarrush Saxena**, Bennett University, India, designed and built OneGate end to end: product concept, interface, agent orchestration, forecasting and financing logic, backend APIs, policy enforcement, sandbox execution, tests and documentation. Development used AI coding assistants. Team GateKeepers was the competition registration identity; registration roles should not be read as software contributions. The deck photos are AI-generated (see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)). [GitHub profile](https://github.com/TarrushSaxena)
 
-All data in this repository is synthetic. No real money or messages leave the sandbox. Report security issues as described in [`SECURITY.md`](SECURITY.md).
+**License.** MIT; see [`LICENSE`](LICENSE) for the copyright notice. Third-party components and their licences: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+All data in this repository is synthetic. No real money or messages leave the sandbox.
