@@ -67,7 +67,7 @@
       const brk = el('g', { class: 'rw-brk' }, svg);
       if (bi > 0) {
         el('line', { x1: x(bi), x2: x(bi), y1: padT, y2: H - padB, stroke: C.brick, 'stroke-width': 1, 'stroke-dasharray': '2 3' }, brk);
-        if (o.labels) { const bt = el('text', { x: x(bi) + 6, y: padT + 10, class: 'rw-brkt' }, brk); bt.textContent = `First breach ${dShort(data.first_breach)}`; }
+        if (o.labels) { const bt = el('text', { x: x(bi) + 6, y: padT + 10, class: 'rw-brkt' }, brk); bt.textContent = `Short of buffer from ${dShort(data.first_breach)}`; }
       }
       // Ghost of the "before" line (visible once morphing starts).
       const ghost = el('path', { fill: 'none', stroke: C.brick, 'stroke-width': 1.5, 'stroke-dasharray': '3 4', opacity: 0, class: 'rw-ghost' }, svg);
@@ -101,8 +101,8 @@
         mk.setAttribute('transform', `translate(${x(li)},${y(lv)})`);
         if (o.labels) {
           const after = e >= 0.5;
-          labT1.textContent = after ? `Low ${inr(pts[iA].after)}` : `Low ${inr(pts[iB].before)}`;
-          labT2.textContent = after ? `${dShort(pts[iA].date)} · above buffer` : `${dShort(pts[iB].date)} · below buffer`;
+          labT1.textContent = after ? `Lowest ${inr(pts[iA].after)}` : `Lowest ${inr(pts[iB].before)}`;
+          labT2.textContent = after ? `${dShort(pts[iA].date)} · above safety buffer` : `${dShort(pts[iB].date)} · below safety buffer`;
           const w = Math.max(labT1.getComputedTextLength ? labT1.getComputedTextLength() : 120, labT2.getComputedTextLength ? labT2.getComputedTextLength() : 120) + 20;
           let lx = x(li) - w - 14; if (lx < padL + 4) lx = x(li) + 14;
           let ly = y(lv) - 52; if (ly < 4) ly = y(lv) + 14;

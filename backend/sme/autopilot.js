@@ -23,6 +23,7 @@ const agent = require('./agent');
 const discounting = require('./discounting');
 const gst = require('./gst');
 const { explain } = require('./explain');
+const plain = require('./plain');
 
 const AGENT_ACTOR = Object.freeze({ id: 'agent:autopilot', sme_role: 'agent', name: 'OneGate Autopilot' });
 const state = new Map(); // tenantId -> { paused, runs: [] }
@@ -54,17 +55,18 @@ function runFor(tenantId, { trigger = 'manual', by = null } = {}) {
 
   // 1. Forecast
   const f = forecast(tenant, { horizon: 45 });
-  events.push({ kind: 'forecast', text: `Cash today ${fmt(f.starting_balance)}; 30-day base ${fmt(f.horizons[0].base)}.` + (f.alerts.length ? ` Alert: ${f.alerts[0].message}` : ' No buffer breach in 45 days.') });
+  events.push({ kind: 'forecast', text: `Cash today ${fmt(f.starting_balance)}; 30-day base ${fmt(f.horizons[0].base)}.` + (f.alerts.length ? ` Alert: ${f.alerts[0].message}` : ' No buffer breach in 45 days.'),
+    plain: `You have ${plain.inr(f.starting_balance)} today. In 30 days you will most likely have ${plain.inr(f.horizons[0].base)}.` + (f.alerts.length ? ` ${plain.alert(f.alerts[0], f.safety_buffer)}` : ' Your cash stays above your safety buffer for the next 45 days.') });
 
   // 2. Mandate payments
   for (const bill of tenant.payables.filter((b) => b.status === 'open')) {
     const r = mandates.tryPayBill({ tenantId, agentActor: AGENT_ACTOR, bill });
-    if (r.outcome === 'paid') events.push({ kind: 'paid', text: `Paid ${fmt(bill.amount)} to ${bill.supplier} under mandate ${r.mandate_id} (receipt ${r.action.receipt.reference}).`, action_id: r.action.id });
+    if (r.outcome === 'paid') events.push({ kind: 'paid', text: `Paid ${fmt(bill.amount)} to ${bill.supplier} under mandate ${r.mandate_id} (receipt ${r.action.receipt.reference}).`, plain: `Paid ${bill.supplier} ${plain.inr(bill.amount)} automatically, as you allowed.`, action_id: r.action.id });
     if (r.outcome === 'escalate') {
       const ben = tenant.beneficiaries.find((b) => b.name === bill.supplier);
       const p = ben && actions.propose({ tenantId, actor: AGENT_ACTOR, type: 'schedule_payment', params: { amount: bill.amount, beneficiary_id: ben.id, bill_id: bill.id, date: bill.due }, source: 'autopilot', idempotencyKey: `autopilot:pay:${bill.id}` });
       const why = explain(r.reasons, { amount: bill.amount, buffer: f.safety_buffer });
-      events.push({ kind: 'escalated', text: `Did not auto-pay ${bill.supplier} ${fmt(bill.amount)}: ${why.map((w) => w.title.toLowerCase()).join('; ')}. Sent to you for approval.`, action_id: p?.action?.id, why_not: why });
+      events.push({ kind: 'escalated', text: `Did not auto-pay ${bill.supplier} ${fmt(bill.amount)}: ${why.map((w) => w.title.toLowerCase()).join('; ')}. Sent to you for approval.`, plain: `Did not pay ${bill.supplier} ${plain.inr(bill.amount)} on its own. ${why.map((w) => plain.why(w)).join(' ')} It is waiting for your OK.`, action_id: p?.action?.id, why_not: why });
     }
   }
 
@@ -72,28 +74,28 @@ function runFor(tenantId, { trigger = 'manual', by = null } = {}) {
   let plan = null;
   if (f.alerts.some((a) => a.type === 'buffer_breach' || a.type === 'negative_balance')) {
     plan = agent.planCashGap({ tenantId, actorOverride: true, actor: AGENT_ACTOR, horizonDays: 45 });
-    events.push({ kind: 'plan', text: plan.reply });
+    events.push({ kind: 'plan', text: plan.reply, plain: plain.plan(plan) });
   } else {
     const r = receivables(tenant);
     const due = r.top_overdue.filter((x) => x.days_overdue > 30 && x.risk_score >= 60).slice(0, 2);
     for (const x of due) {
       const p = actions.propose({ tenantId, actor: AGENT_ACTOR, type: 'send_reminder', params: { invoice_id: x.invoice }, source: 'autopilot', idempotencyKey: `agent:send_reminder:${x.invoice}:${tenant.profile.as_of}` });
-      if (!p.denied) events.push({ kind: 'reminder', text: `Drafted a ${p.action.preview?.tone || ''} reminder for ${x.invoice} (${x.customer}, ${x.days_overdue} days late). Waiting for your approval.`, action_id: p.action.id });
+      if (!p.denied) events.push({ kind: 'reminder', text: `Drafted a ${p.action.preview?.tone || ''} reminder for ${x.invoice} (${x.customer}, ${x.days_overdue} days late). Waiting for your approval.`, plain: `Wrote a payment reminder to ${x.customer}, who is ${x.days_overdue} days late. It waits for your OK.`, action_id: p.action.id });
     }
   }
 
   // 5. GST: is the next payment covered, and is any input tax credit at risk?
   const g = gst.calendar(tenant, { horizon: 45 });
-  if (g.next) events.push({ kind: 'gst', text: `GST ${fmt(g.next.net_cash_payable)} due ${g.next.due} (${g.next.status}).` + (g.next.itc_at_risk ? ` ${fmt(g.next.itc_at_risk)} of input credit at risk: ${g.next.itc_at_risk_from.join(', ')} hasn't filed GSTR-1.` : '') });
+  if (g.next) events.push({ kind: 'gst', text: `GST ${fmt(g.next.net_cash_payable)} due ${g.next.due} (${g.next.status}).` + (g.next.itc_at_risk ? ` ${fmt(g.next.itc_at_risk)} of input credit at risk: ${g.next.itc_at_risk_from.join(', ')} hasn't filed GSTR-1.` : ''), plain: plain.gstNext(g.next) });
 
   // 6. Early-pay discounts: queue the ones worth taking, explain the rest.
   let savingsQueued = 0;
   for (const o of discounting.scan(tenant).offers) {
     if (o.worth_it) {
       const r = discounting.proposeEarlyPayment({ tenantId, actor: AGENT_ACTOR, billId: o.bill_id, source: 'autopilot' });
-      if (r.action) { savingsQueued += o.discount_inr; events.push({ kind: 'discount', text: `${o.supplier} gives ${o.discount_pct}% off for paying by ${o.pay_by} (${o.annualised_return_pct}% a year vs ${o.hurdle_pct}% your cash earns). Queued ${fmt(o.pay_amount)} early payment; saves ${fmt(o.discount_inr)}.`, action_id: r.action.id }); }
+      if (r.action) { savingsQueued += o.discount_inr; events.push({ kind: 'discount', text: `${o.supplier} gives ${o.discount_pct}% off for paying by ${o.pay_by} (${o.annualised_return_pct}% a year vs ${o.hurdle_pct}% your cash earns). Queued ${fmt(o.pay_amount)} early payment; saves ${fmt(o.discount_inr)}.`, plain: `${o.supplier} gives a discount for paying early. Pay ${plain.inr(o.pay_amount)} by ${plain.day(o.pay_by)} instead of ${plain.inr(o.amount)} later, and save ${plain.inr(o.discount_inr)}. It waits for your OK.`, action_id: r.action.id }); }
     } else if (o.eligible_terms) {
-      events.push({ kind: 'skipped', text: `Skipped ${o.supplier}'s ${o.discount_pct}% early-pay discount: ${o.why_not[0]?.title.toLowerCase()}.`, why_not: o.why_not });
+      events.push({ kind: 'skipped', text: `Skipped ${o.supplier}'s ${o.discount_pct}% early-pay discount: ${o.why_not[0]?.title.toLowerCase()}.`, plain: `Did not take ${o.supplier}’s early-payment discount. ${plain.why(o.why_not[0])}`, why_not: o.why_not });
     }
   }
 
@@ -101,6 +103,7 @@ function runFor(tenantId, { trigger = 'manual', by = null } = {}) {
   const brief = {
     id: `run_${Date.now().toString(36)}`, trigger, started, finished: new Date().toISOString(),
     headline: plan && plan.gap ? `Cash gap of ${fmt(plan.gap)} ahead. I've built a plan.` : savingsQueued > 0 ? `Cash is on track. ${fmt(savingsQueued)} of supplier discounts ready for you.` : events.some((e) => e.kind === 'paid') ? 'Bills paid within your mandate. Cash is on track.' : 'Cash is on track.',
+    headline_plain: plan && plan.gap ? `You could run short of cash soon. I made a plan to fix it.` : savingsQueued > 0 ? `Your cash is fine. You can save ${plain.inr(savingsQueued)} by paying some suppliers early.` : events.some((e) => e.kind === 'paid') ? 'Paid the bills you allowed. Your cash is fine.' : 'Your cash is fine.',
     events, pending_approvals: pendingCount, savings_queued: savingsQueued, plan_steps: plan ? plan.steps.map((s) => s.tool) : [],
   };
   s.runs.unshift(brief); s.runs.length = Math.min(s.runs.length, 20);

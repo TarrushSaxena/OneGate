@@ -328,3 +328,12 @@
   .closing { padding: var(--s-6); }
   .closing .btn { width: 100%; }
 }
+
+/* Very narrow phones (320 px): nothing may push the page sideways. */
+.team-card > *, .closing { min-width: 0; }
+.closing .run { max-width: 100%; overflow-x: auto; }
+.show-xs { display: none; }
+@media (max-width: 360px) {
+  .hide-xs { display: none; }
+  .show-xs { display: inline; }
+}

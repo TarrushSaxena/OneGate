@@ -31,27 +31,27 @@ const codeOf = (p) => p.$$eval('#sms .sms-msg:first-child .sms-code span', (s) =
     await p.click('#rwSeg [data-mode=after]'); await p.waitForTimeout(1200);
   });
   await step('approve loan', async () => {
-    const card = () => p.locator('#approvals .ap', { hasText: 'lp_fintech_wc' }).first();
+    const card = () => p.locator('#approvals .ap[data-product="lp_fintech_wc"]').first();
     await card().locator('input[data-kfs]').check();
     await card().locator('button[data-su]').click(); await p.waitForSelector('#phone:not([hidden]) .sms-code span');
     const code = await codeOf(p);
     ok('step-up: code arrives on owner phone, not on the card', /^\d{6}$/.test(code) && !(await card().textContent()).includes(code), code);
     await card().locator('input[data-o]').fill(code);
     await card().locator('button[data-ap]').click(); await p.waitForTimeout(1600);
-    ok('approve loan with KFS tick + code → executed', (await card().textContent()).includes('Executed'));
+    ok('approve loan with KFS tick + code → executed', (await card().getAttribute('data-status')) === 'executed');
     ok('runway keeps the plan after approval', (await p.textContent('#runwaySteps')).includes('4,21,816'));
   });
   await step('approve reminder', async () => {
-    const rem = p.locator('#approvals .ap.pending', { hasText: 'reminder' }).first();
+    const rem = p.locator('#approvals .ap[data-status="pending_approval"][data-type="send_reminder"]').first();
     const id = await rem.getAttribute('data-id');
     if (await p.locator(`[data-su="${id}"]`).count()) { await p.click(`[data-su="${id}"]`); await p.waitForTimeout(700); await p.fill(`[data-o="${id}"]`, await codeOf(p)); }
     await p.click(`[data-ap="${id}"]`); await p.waitForTimeout(1300);
-    ok('approve reminder → executed', (await p.locator(`.ap[data-id="${id}"]`).textContent()).includes('Executed'));
+    ok('approve reminder → executed', (await p.locator(`.ap[data-id="${id}"]`).getAttribute('data-status')) === 'executed');
   });
   await step('reject', async () => {
-    const id = await p.locator('#approvals .ap.pending', { hasText: 'reminder' }).first().getAttribute('data-id');
+    const id = await p.locator('#approvals .ap[data-status="pending_approval"][data-type="send_reminder"]').first().getAttribute('data-id');
     await p.click(`[data-rj="${id}"]`); await p.waitForTimeout(1000);
-    ok('reject → rejected', (await p.locator(`.ap[data-id="${id}"]`).textContent()).includes('Rejected'));
+    ok('reject → rejected', (await p.locator(`.ap[data-id="${id}"]`).getAttribute('data-status')) === 'rejected');
   });
   await step('wrong code', async () => {
     const w = p.locator('#approvals .ap.pending', { has: p.locator('button[data-su]') }).first();
@@ -59,11 +59,11 @@ const codeOf = (p) => p.$$eval('#sms .sms-msg:first-child .sms-code span', (s) =
     const k = p.locator(`[data-kfs="${id}"]`); if (await k.count()) await k.check();
     await p.click(`[data-su="${id}"]`); await p.waitForTimeout(700);
     await p.fill(`[data-o="${id}"]`, '000000'); await p.fill(`[data-o="${id}"]`, '000000'); await p.click(`[data-ap="${id}"]`); await p.waitForTimeout(900);
-    ok('wrong code → toast, card still waiting, typed code kept', (await p.textContent('#toasts')).includes('Wrong code') && (await p.locator(`.ap[data-id="${id}"]`).textContent()).includes('Waiting'));
+    ok('wrong code → toast, card still waiting, typed code kept', (await p.textContent('#toasts')).includes('Wrong code') && (await p.locator(`.ap[data-id="${id}"]`).getAttribute('data-status')) === 'pending_approval');
   });
   await step('what-if', async () => {
     await p.$eval('#wiDelay', (e) => { e.value = 30; e.dispatchEvent(new Event('input')); }); await p.waitForTimeout(1400);
-    ok('what-if slider updates the stress result', (await p.textContent('#wiOut')).includes('Lowest point in 45 days') && await p.isVisible('#wiReset'));
+    ok('what-if slider updates the stress result', (await p.textContent('#wiOut')).includes('Lowest cash') && await p.isVisible('#wiReset'));
     await p.click('#wiReset'); await p.waitForTimeout(600);
     ok('what-if reset', (await p.textContent('#wiOut')).includes('Move a slider'));
   });
@@ -121,10 +121,10 @@ const codeOf = (p) => p.$$eval('#sms .sms-msg:first-child .sms-code span', (s) =
     await p.selectOption('#mdBen', { label: 'FreshFarm Dairy' }).catch(() => {});
     await p.click('#mdForm button[type=submit]'); await p.waitForSelector('#mdCode');
     await p.fill('#mdCode', await codeOf(p)); await p.click('#mdSign'); await p.waitForTimeout(1300);
-    ok('mandate signed with code', (await p.textContent('#mdBody')).includes('active'));
+    ok('mandate signed with code', (await p.locator('#mdBody [data-status="active"]').count()) >= 1);
     await p.click('#runAuto'); await p.waitForTimeout(2500);
     ok('autopilot pays under the mandate (paid lane)', (await p.$$('#laneMandate .mini.good')).length >= 1);
-    await p.click('#mdBody [data-rv]'); await p.waitForTimeout(900); ok('revoke mandate', (await p.textContent('#mdBody')).includes('revoked'));
+    await p.click('#mdBody [data-rv]'); await p.waitForTimeout(900); ok('revoke mandate', (await p.locator('#mdBody [data-status="revoked"]').count()) >= 1);
   });
   ok('no JS errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   const f = results.filter((r) => !r.pass); console.log(`\n${results.length - f.length}/${results.length} passed`);

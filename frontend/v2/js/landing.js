@@ -23,14 +23,14 @@
       $('#hfLowL').textContent = `Lowest point · ${dShort(low.date)}`;
       const lv = $('#hfLow'); lv.textContent = inr(low.low); lv.className = `v num ${low.low < d.safety_buffer ? 'bad' : 'good'}`;
       const gv = $('#hfGap');
-      if (after) { $('#hfGapL').textContent = 'Gap below buffer'; gv.innerHTML = '₹0 <small>closed</small>'; gv.className = 'v num good'; }
-      else { $('#hfGapL').textContent = 'Gap below buffer'; gv.textContent = inr(d.gap); gv.className = 'v num bad'; }
+      if (after) { $('#hfGapL').textContent = 'Short of safety buffer'; gv.innerHTML = '₹0 <small>none</small>'; gv.className = 'v num good'; }
+      else { $('#hfGapL').textContent = 'Short of safety buffer'; gv.textContent = inr(d.gap); gv.className = 'v num bad'; }
       chart.morphTo(mode, animate ? 1400 : 0);
     };
     btns.forEach((b) => b.addEventListener('click', () => { userTouched = true; set(b.dataset.mode); }));
     $('#hfCash').textContent = inr(d.cash_today);
     const fl = d.plan.financing_lines.length;
-    $('#hfPlan').textContent = `Pessimistic path · plan of ${d.plan.reminders} reminders + ${fl} financing line${fl === 1 ? '' : 's'}`;
+    $('#hfPlan').textContent = `Careful forecast · ${d.plan.reminders} reminders + ${fl} way${fl === 1 ? '' : 's'} to borrow · repayments included`;
     // Autoplay the morph once, when the hero is on screen; a click always wins.
     let userTouched = false;
     if (!reduce) setTimeout(() => { if (!userTouched) set('after'); }, 1600);

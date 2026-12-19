@@ -30,7 +30,7 @@
   <div class="nav-r">
     <a class="btn btn-sm btn-ghost btn-open" href="https://github.com/TarrushSaxena/OneGate" rel="noopener"><svg class="ic ic-sm" aria-hidden="true"><use href="/v2/icons.svg#i-square-terminal"/></svg>Source</a>
     <button class="nav-menu" type="button" id="menuBtn" aria-expanded="false" aria-controls="menuSheet" aria-label="Open menu"><svg class="ic"><use href="/v2/icons.svg#i-menu"/></svg></button>
-    <a class="btn btn-sm btn-primary" href="/v2/app.html?as=sme-owner-ananya">Open the cockpit<svg class="ic ic-sm" aria-hidden="true"><use href="/v2/icons.svg#i-arrow-right"/></svg></a>
+    <a class="btn btn-sm btn-primary" href="/v2/app.html?as=sme-owner-ananya"><span class="hide-xs">Open the cockpit</span><span class="show-xs">Open</span><svg class="ic ic-sm" aria-hidden="true"><use href="/v2/icons.svg#i-arrow-right"/></svg></a>
   </div>
 </header>
 
@@ -52,27 +52,27 @@
     </div>
 
     <div class="stage" aria-label="Product preview: Ananya Textiles cash runway">
-      <div class="frag frag-audit" aria-hidden="true"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-link"/></svg>Audit chain valid <code>SHA-256</code></div>
+      <div class="frag frag-audit" aria-hidden="true"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-link"/></svg>Every action recorded · nothing edited</div>
       <div class="stage-main glass">
         <div class="stage-h">
           <div><div class="t"><span class="live">Autopilot on</span> · Next 45 days</div><div class="biz">Ananya Textiles Pvt Ltd</div></div>
-          <div class="seg" role="group" aria-label="Show the runway">
-            <button type="button" aria-pressed="true" data-mode="before">Without plan</button>
-            <button type="button" aria-pressed="false" data-mode="after">With plan</button>
+          <div class="seg" role="group" aria-label="Show cash">
+            <button type="button" aria-pressed="true" data-mode="before">Do nothing</button>
+            <button type="button" aria-pressed="false" data-mode="after">With the plan</button>
           </div>
         </div>
         <div class="figs">
           <div class="fig"><div class="l">Cash today</div><div class="v num" id="hfCash">₹9,59,546</div></div>
           <div class="fig"><div class="l" id="hfLowL">Lowest point · 24 Nov</div><div class="v num bad" id="hfLow">−₹7,62,344</div></div>
-          <div class="fig"><div class="l" id="hfGapL">Gap below buffer</div><div class="v num bad" id="hfGap">₹11,74,344</div></div>
+          <div class="fig"><div class="l" id="hfGapL">Short of safety buffer</div><div class="v num bad" id="hfGap">₹11,74,344</div></div>
         </div>
         <svg class="chart" id="heroChart" role="img" aria-label="45-day safety low for Ananya Textiles: without the plan it falls to minus 7,62,344 rupees on 24 November; with the plan it stays at 4,21,816 rupees, above the 4,12,000 rupee buffer."></svg>
-        <div class="stage-foot"><span class="src"><svg class="ic ic-sm" aria-hidden="true"><use href="/v2/icons.svg#i-chart-line"/></svg><span id="hfPlan">Plan: 3 reminders + 2 financing lines</span> · repayments netted</span></div>
+        <div class="stage-foot"><span class="src"><svg class="ic ic-sm" aria-hidden="true"><use href="/v2/icons.svg#i-chart-line"/></svg><span id="hfPlan">Careful forecast · 3 reminders + 2 ways to borrow · repayments included</span></span></div>
       </div>
       <div class="frag frag-approve" aria-hidden="true">
         <div class="k"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-hourglass"/></svg>Waiting for you · 1 of 5</div>
-        <div class="t">NBFC working-capital line · <span class="num">₹5,50,000</span></div>
-        <div class="s">KFS read · 22.92% all-in APR · first instalment <span class="num">₹50,686</span> already netted</div>
+        <div class="t">Borrow <span class="num">₹5,50,000</span> for a short time</div>
+        <div class="s">Pay back <span class="num">₹50,686</span> a month · total yearly cost about&nbsp;23%</div>
         <div class="otp"><span class="otp-l"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-smartphone"/></svg>Code sent to owner’s phone</span>
           <span class="otp-boxes"><span></span><span></span><span></span><span></span><span></span><span></span></span></div>
         <div class="row"><span class="btn btn-sm btn-primary"><svg class="ic ic-sm"><use href="/v2/icons.svg#i-lock"/></svg>Confirm &amp; approve</span><span class="btn btn-sm">Reject</span></div>
@@ -129,12 +129,12 @@
           <li><span class="n">6</span><code>match_financing</code><span class="tier tier-SUGGEST">SUGGEST</span><span class="o">cheapest by total cost: TReDS-style discounting</span></li>
           <li><span class="n">7</span><code>propose_loan_application</code><span class="tier tier-EXECUTE">EXECUTE</span><span class="o">4 invoices, face <span class="num">₹9,68,864</span>, cost <span class="num">₹6,158</span></span></li>
           <li><span class="n">8</span><code>propose_loan_application</code><span class="tier tier-EXECUTE">EXECUTE</span><span class="o">NBFC line <span class="num">₹5,50,000</span>, 22.92% all-in APR</span></li>
-          <li><span class="n">9</span><code>simulate_plan</code><span class="tier tier-READ">READ</span><span class="o">low <span class="num">−₹7,62,344 → ₹4,21,816</span>, repayments netted</span></li>
+          <li><span class="n">9</span><code>simulate_plan</code><span class="tier tier-READ">READ</span><span class="o">lowest cash <span class="num">−₹7,62,344 → ₹4,21,816</span>, loan repayments included</span></li>
         </ol>
         <aside class="trace-sum">
           <div class="ts-k">Result of the run</div>
           <div class="ts-v num"><span class="bad">−₹7,62,344</span><svg class="ic"><use href="/v2/icons.svg#i-arrow-down"/></svg><span class="good">₹4,21,816</span></div>
-          <div class="ts-l">low point on 24 Nov, repayments netted, above the <span class="num">₹4,12,000</span> buffer</div>
+          <div class="ts-l">lowest point on 24 Nov, loan repayments included, still above the <span class="num">₹4,12,000</span> safety buffer</div>
           <div class="ts-row"><span class="chip chip-ochre"><svg class="ic"><use href="/v2/icons.svg#i-hourglass"/></svg>5 cards wait for the owner</span></div>
           <p class="tile-f">Planner: deterministic by default. An optional LLM can pick tools from the same fixed registry; any amount it states that no tool returned is rejected.</p>
         </aside>
@@ -155,7 +155,7 @@
         <p>What is left is funded by the cheapest option that lands before the breach and still holds the buffer <em>after</em> repayments.</p>
         <ul class="fin-lines">
           <li><span>TReDS-style discounting</span><b class="num">₹9,68,864</b><small>15.59% all-in · buyer repays</small></li>
-          <li><span>NBFC working-capital line</span><b class="num">₹5,50,000</b><small>22.92% all-in · ₹50,686 instalment netted</small></li>
+          <li><span>NBFC working-capital line</span><b class="num">₹5,50,000</b><small>about 23% a year, all costs in · ₹50,686 a month, already counted</small></li>
         </ul>
       </article>
       <article class="tile tile-gate" data-reveal>
@@ -211,7 +211,7 @@
           <path d="M388 60h36" class="lnk"/>
           <g class="blk live"><rect x="426" y="22" width="172" height="76" rx="10"/><text x="440" y="48">#31 stepup.ok</text><text x="440" y="70" class="h">d4b2…9e13</text><text x="440" y="88" class="p">prev 3c8d…</text></g>
         </svg>
-        <p>Every proposal, denial, blocked attack and execution lands in a per-business SHA-256 chain. The <b>tamper drill</b> edits one amount in a copy and shows verification failing at that exact entry. <span class="muted-n">Illustrative hashes.</span></p>
+        <p>Every proposal, denial, blocked attack and execution lands in a per-business activity record, each entry linked to the one before (a SHA-256 hash chain), so any later edit shows. The <b>tamper drill</b> edits one amount in a copy and shows verification failing at that exact entry. <span class="muted-n">Illustrative hashes.</span></p>
       </div>
     </div>
   </div>
@@ -258,7 +258,7 @@
     <div class="closing" data-reveal>
       <h2 class="display">Open Ananya’s cockpit and <em>approve the plan yourself.</em></h2>
       <p>One click signs you in as the sandbox owner. Try the accountant and viewer roles from the top bar.</p>
-      <a class="btn btn-lg btn-gate" href="/v2/app.html?as=sme-owner-ananya">Try the live demo as Ananya<svg class="ic"><use href="/v2/icons.svg#i-arrow-right"/></svg></a>
+      <a class="btn btn-lg btn-gate" href="/v2/app.html?as=sme-owner-ananya"><span class="hide-xs">Try the live demo as Ananya</span><span class="show-xs">Try the demo as Ananya</span><svg class="ic"><use href="/v2/icons.svg#i-arrow-right"/></svg></a>
       <pre class="run" aria-label="Run it locally"><code><span>$</span> cd OneGate/backend &amp;&amp; npm install
 <span>$</span> npm run provision:demo &amp;&amp; npm start
 <span>#</span> open http://localhost:3000/v2/</code></pre>
