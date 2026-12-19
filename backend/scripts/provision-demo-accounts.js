@@ -7,7 +7,9 @@ const { verifyPassword } = require('../auth/passwords');
 // No shared password lives in the repo. Set DEMO_PASSWORD for a stable value on a
 // private demo box; otherwise a random one is generated per run and printed once.
 // Day-to-day demos use passwordless one-click demo login (dev only, see DEMO_ACCESS.md).
-const MASTER_DEMO_PASSWORD = process.env.DEMO_PASSWORD || `Demo-${crypto.randomBytes(9).toString('base64url')}!`;
+// The random value always ends in two digits: 12 random base64url characters have no digit
+// about 13% of the time, which the password rules reject.
+const MASTER_DEMO_PASSWORD = process.env.DEMO_PASSWORD || `Demo-${crypto.randomBytes(9).toString('base64url')}-${crypto.randomInt(10, 100)}!`;
 const PASSWORD_FROM_ENV = Boolean(process.env.DEMO_PASSWORD);
 if (PASSWORD_FROM_ENV && MASTER_DEMO_PASSWORD.length < 12) throw new Error('DEMO_PASSWORD must be at least 12 characters');
 
