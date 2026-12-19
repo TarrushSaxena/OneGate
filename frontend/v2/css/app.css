@@ -141,7 +141,9 @@ body.has-phone .rail-foot { display: none; }
 .lanes { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
 .lane { padding: var(--s-4); min-width: 0; }
 .lane-h { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); padding: 0 0 var(--s-3); border-bottom: 1px solid var(--line-1); margin-bottom: var(--s-3); }
-.lane-h h2 { font-size: var(--t-16); font-weight: 640; display: flex; align-items: center; gap: var(--s-2_5); white-space: nowrap; min-width: 0; }
+.lane-h h2 { font-size: var(--t-16); font-weight: 640; display: flex; align-items: center; gap: var(--s-2_5); min-width: 0; line-height: var(--lh-snug); text-wrap: balance; }
+.lane-h h2 .ld { flex: none; }
+.lane-h .lane-n { flex: none; }
 .ld { width: 28px; height: 28px; border-radius: var(--r-sm); display: grid; place-items: center; flex: none; }
 .ld-wait { background: var(--ochre-bg); color: var(--ochre); } .ld-paid { background: var(--leaf-bg); color: var(--leaf); } .ld-block { background: var(--brick-bg); color: var(--brick); }
 .lane-n { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--s-2_5); border-radius: var(--r-pill); font-size: var(--t-12); font-weight: 600; background: var(--paper-2); color: var(--ink-900); white-space: nowrap; }
